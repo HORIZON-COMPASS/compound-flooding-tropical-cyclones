@@ -131,8 +131,13 @@ for runname, value in config['runname_ids'].items():
 
     # Medium mixed rain combinations only
     run_combinations.extend([
+        (region, runname, precip_forcing, tidemodel, wind_forcing, rain_low, 0, wind_low),
+        (region, runname, precip_forcing, tidemodel, wind_forcing, rain_low, slr_low,  0),
         (region, runname, precip_forcing, tidemodel, wind_forcing, rain_med, 0, wind_med),
         (region, runname, precip_forcing, tidemodel, wind_forcing, rain_med, slr_med,  0),
+        (region, runname, precip_forcing, tidemodel, wind_forcing, rain_high, 0, wind_high),
+        (region, runname, precip_forcing, tidemodel, wind_forcing, rain_high, slr_high, 0),
+        
     ])
 
 
@@ -195,6 +200,7 @@ rule run_sfincs_model:
     threads: 16 # increase when using more vcpu's
     input:
         dis_file             = join(root_dir,  dir_runs, "{region}", "{runname}", "sfincs","event_tp_{precip_forcing}_CF{CF_rain}_{tidemodel}_CF{CF_SLR}_{wind_forcing}_CF{CF_wind}", "sfincs.dis"),
+        bzs_file              = join(root_dir,  dir_runs, "{region}", "{runname}", "sfincs","event_tp_{precip_forcing}_CF{CF_rain}_{tidemodel}_CF{CF_SLR}_{wind_forcing}_CF{CF_wind}", "sfincs.bzs"),
     params:
         dir_run_with_forcing = lambda wildcards: directory(join(root_dir, dir_runs, wildcards.region, wildcards.runname, "sfincs", 
                                                                   f"event_tp_{wildcards.precip_forcing}_CF{wildcards.CF_rain}_{wildcards.tidemodel}_CF{wildcards.CF_SLR}_{wildcards.wind_forcing}_CF{wildcards.CF_wind}")),

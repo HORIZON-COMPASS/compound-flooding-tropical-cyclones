@@ -5,8 +5,6 @@
 #SBATCH --partition=test          # or your queue name
 #SBATCH --ntasks=1
 #SBATCH --nodes=1
-#SBATCH --cpus-per-task=4
-#SBATCH --mem=16G
 
 set -euo pipefail
 
@@ -20,9 +18,18 @@ pixi install --environment compass-wflow
 pixi shell-hook --environment compass-wflow > hook.sh
 source hook.sh
 
-# Run your script
-cd ../04_scripts/postprocessing/sfincs/
+# Print current directory
+echo "Running from:"
+pwd
 
-python -u sfincs_postprocess.py
+# Change to the directory where the job was submitted
+cd $SLURM_SUBMIT_DIR
+echo "Now in:"
+pwd
+
+# Run your script
+cd ../Attribution_results/scripts
+
+python -u Attribution_driver_combinations_unct.py
 
 echo "Finished at $(date)"

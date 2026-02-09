@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=compass-dfm         # Job name
 #SBATCH --output=00_execution_script_examples/logs/slurm/slurm_dfm_%j.log     # Standard output and error log
-#SBATCH --time=0-3:00:00           # Job duration (hh:mm:ss)
+#SBATCH --time=0-4:00:00           # Job duration (hh:mm:ss)
 #SBATCH --partition 1vcpu
 #SBATCH --exclusive 
 #SBATCH --ntasks=1                  # Number of tasks (analyses) to run

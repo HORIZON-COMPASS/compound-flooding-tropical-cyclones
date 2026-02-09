@@ -1,8 +1,8 @@
 #!/bin/bash
 #SBATCH --job-name=compass-sfincs          # Job name
 #SBATCH --output=00_execution_script_examples/logs/slurm/slurm_sfincs_%j.log     # Standard output and error log
-#SBATCH --time=0-0:30:00           # Job duration (hh:mm:ss)
-#SBATCH --partition test
+#SBATCH --time=0-24:00:00           # Job duration (hh:mm:ss)
+#SBATCH --partition 16vcpu
 #SBATCH --exclusive 
 #SBATCH --ntasks=1                  # Number of tasks (analyses) to run
 
@@ -36,6 +36,6 @@ snakemake --unlock -s snakefile_sfincs_update.smk --configfile ../01_config_snak
 
 # running workflow with snakemake
 echo "=== Performing dry run of Snakemake ==="
-snakemake -s snakefile_sfincs_update.smk --configfile ../01_config_snakemake/config_general_MZB.yml --cores 'all' --latency-wait 60 --wait-for-files --rerun-incomplete
+snakemake -s snakefile_sfincs_update.smk --configfile ../01_config_snakemake/config_general_MZB.yml --cores 'all' --latency-wait 60 --wait-for-files --forceall
 
 exit

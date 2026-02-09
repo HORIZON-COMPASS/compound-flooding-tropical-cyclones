@@ -77,8 +77,12 @@ for runname, value in config['runname_ids'].items():
 
     # Medium mixed rain combinations only
     run_combinations.extend([
+        (region, runname, precip_forcing, tidemodel, wind_forcing, rain_low, 0, wind_low),
+        (region, runname, precip_forcing, tidemodel, wind_forcing, rain_low, slr_low,  0),
         (region, runname, precip_forcing, tidemodel, wind_forcing, rain_med, 0, wind_med),
         (region, runname, precip_forcing, tidemodel, wind_forcing, rain_med, slr_med,  0),
+        (region, runname, precip_forcing, tidemodel, wind_forcing, rain_high, 0, wind_high),
+        (region, runname, precip_forcing, tidemodel, wind_forcing, rain_high, slr_high, 0),
     ])
 
 # Unpack into wildcard lists

@@ -39,23 +39,33 @@ def get_datacatalog(wildcards):
             join(curdir, '..', "03_data_catalogs", "datacatalog_CF_forcing___linux.yml")
         ]
 
-runname_ids = list(config['runname_ids'].keys())
-region = [value['region'] for key, value in config['runname_ids'].items()]
-precip_forcing = [value['precip_forcing'] for key, value in config['runname_ids'].items()]
-CF_rain = [value['CF_value_rain'] for key, value in config['runname_ids'].items()]
+# runname_ids = list(config['runname_ids'].keys())
+# region = [value['region'] for key, value in config['runname_ids'].items()]
+# precip_forcing = [value['precip_forcing'] for key, value in config['runname_ids'].items()]
+# CF_rain = [value['CF_value_rain'] for key, value in config['runname_ids'].items()]
+
+
+run_combinations = []
+
+for runname, value in config['runname_ids'].items():
+    region = value['region']
+    precip_forcing_val = value['precip_forcing']
+
+    # Main CF_rain runs (factual + middle counterfactuals)
+    for cf_rain in value['CF_value_rain']:
+        run_combinations.append((region, runname, precip_forcing_val, cf_rain))
+
+    # Individual uncertainty bounds
+    for cf_rain_unc in value.get('CF_rain_uncert', []):
+        run_combinations.append((region, runname, precip_forcing_val, cf_rain_unc))
+
+# Unpack into separate wildcard lists
+region, runname_ids, precip_forcing, CF_rain = zip(*run_combinations)
 
 # To prevent unwanted wildcard underscore splitting
 wildcard_constraints:
     precip_forcing='|'.join([re.escape(x) for x in precip_forcing]),
     CF_rain=r"-?\d*\.?\d+", # Matches integer and floating-point numbers (positive and negative)
-
-run_combinations = []
-for key, value in config['runname_ids'].items():
-    for tp in (value['CF_value_rain']):
-        run_combinations.append((value['region'], key, value['precip_forcing'], tp))
-
-# Unpack into separate wildcard lists
-region, runname_ids, precip_forcing, CF_rain = zip(*run_combinations)
 
 # Uncommend the first "expand" line, and commend the other two, when running the first rule 'make_base_model_wflow' only, which is necessary before runnign the snakefile_wflow_30yr.smk once.
 rule all_wflow:
