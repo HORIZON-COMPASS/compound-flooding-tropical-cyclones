@@ -22,27 +22,24 @@ import rioxarray
 
 #%%
 # Set directories
-BASE        = Path("p:/11210471-001-compass/")
-BASE_RUNS   = BASE / "03_Runs/sofala/Idai/wflow"
-BASE_SFINCS = BASE / "02_Models/sofala/Idai/sfincs" 
-BASE_MODELS = Path("p:/11210471-001-compass/02_Models/sofala/Idai/wflow")
-BASE_DATA   = Path("p:/11210471-001-compass/01_Data/GRDC")
+BASE        = Path("../data")
+BASE_RUNS   = BASE / "wflow"
+BASE_SFINCS = BASE / "sfincs" 
+BASE_MODELS = BASE_RUNS / "base_model"
 
 # Load base model for shapefiles
 mod_ini = WflowModel(root=str(BASE_MODELS), mode="r+", config_fn=str(BASE_MODELS / "wflow_sbm.toml"))
 
 # Load wflow and SFINCS regions and basins
-gdf_wflow = gpd.read_file(BASE_MODELS / "staticgeoms" / "basins.geojson").to_crs("EPSG:4326")
+gdf_wflow = gpd.read_file(BASE_RUNS / "basins.geojson").to_crs("EPSG:4326")
 gdf_sfincs = gpd.read_file(BASE_SFINCS / "gis" / "region.geojson", driver="GeoJSON").to_crs("EPSG:4326")
 
-# Make sure to change "C:/Code/COMPASS/" to directory where to github repo is stored
 print("Initializing 30-year WFLOW model...")
 def make_model_warmup(subfolder: str):
     root = (Path(BASE_RUNS) / subfolder / "warmup").resolve()
     cfg = (Path(BASE_RUNS) / subfolder / "warmup" / "wflow_sbm.toml").resolve()
     return WflowModel(root=str(root), mode="r", config_fn=str(cfg))
 
-wflow_30yr_hist = make_model_warmup("event_precip_era5_daily_CF0_30yr_1954")
 wflow_30yr = make_model_warmup("event_precip_era5_hourly_zarr_CF0_30yr")
 
 #%%
@@ -92,8 +89,8 @@ def plot_gauges_with_basins_and_sfincs(
     ctx.add_basemap(ax, source=ctx.providers.Esri.WorldImagery, zoom=9, crs=gdf_wflow.crs, attribution=False, zorder=0)
 
     txt = ax.text(
-        33.9, -21.07,  # x, y in figure coordinates (0=left/bottom, 1=right/top)
-        "Tiles © Esri -- Source: Esri, i-cubed, USDA, USGS, AEX, \nGeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and \nthe GIS User Community",
+        32.25, -21.1,  # x, y in figure coordinates (0=left/bottom, 1=right/top)
+        "Sources: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, \nAerogrid, IGN, IGP, UPR-EGP, and the GIS User Community | Powered by Esri",
         fontsize=6,
         color='white',
         alpha=0.7,
@@ -119,6 +116,7 @@ def plot_gauges_with_basins_and_sfincs(
     ax.legend(handles=legend_handles, loc="upper right")
 
     fig.savefig("../figures/fS4.png", dpi=300, bbox_inches="tight")
+    fig.savefig("../figures/fS4.pdf", dpi=300, bbox_inches="tight")
 
     return fig, ax
 
@@ -130,7 +128,6 @@ fig, ax = plot_gauges_with_basins_and_sfincs(
     sfincs_region=gdf_sfincs,
     offsets={1: (-0.05, 0), 10: (0.09, -0.01)}
 )
-
 
 
 # %% ##############################################################
@@ -146,7 +143,8 @@ end_date = "20190325 000000"
 start_dt = datetime.strptime(start_date, "%Y%m%d %H%M%S")
 end_dt = datetime.strptime(end_date, "%Y%m%d %H%M%S")
 
-# Load GloFAS datasets
+# Load GloFAS datasets; download data using "Workflows\04_scripts\postprocessing\wflow\retrieve_glofas_data_from_CDS.py" 
+# from https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical?tab=download
 glofas_ds_v31 = data_cat.get_rasterdataset('glofas_era5_v31', geom=gdf_wflow)
 glofas_ds_v40 = data_cat.get_rasterdataset('glofas_era5_v40', geom=gdf_wflow)
 glofas_ds_v40 = glofas_ds_v40.rename({"valid_time": "time"})
@@ -226,7 +224,7 @@ Q_wflow_event_filtered = Q_wflow_event.sel(Q_gauges_locs=gauges_filtered['index'
 # Add correct lat and lon to gauges in wflow output
 gauges_lookup = (gauges_wgs84.set_index("index"))
 gauges_lookup.index = gauges_lookup.index.astype(str)
-gauge_ids = Q_wflow_30yr_filtered.coords["Q_gauges_locs"].values.astype(str)
+gauge_ids = Q_wflow_event_filtered.coords["Q_gauges_locs"].values.astype(str)
 lon = xr.DataArray(gauges_lookup.loc[gauge_ids, "lon"].values, dims="Q_gauges_locs", 
                    coords={"Q_gauges_locs": gauge_ids}, name="lon")
 lat = xr.DataArray(gauges_lookup.loc[gauge_ids, "lat"].values, dims="Q_gauges_locs",
@@ -238,9 +236,9 @@ Q_wflow_event_filtered = Q_wflow_event_filtered.assign_coords(lon=lon, lat=lat)
 
 print("Merge gauges when located within 10 km of each others...")
 # Merge gauges when located within 10 km of each other
-gdf_wflow_gauges = gpd.GeoDataFrame({"Q_gauges_locs": Q_wflow_30yr_filtered.Q_gauges_locs.values},
-                       geometry=[Point(xy) for xy in zip(Q_wflow_30yr_filtered.lon.values,
-                                                         Q_wflow_30yr_filtered.lat.values)], crs="EPSG:4326")
+gdf_wflow_gauges = gpd.GeoDataFrame({"Q_gauges_locs": Q_wflow_event_filtered.Q_gauges_locs.values},
+                       geometry=[Point(xy) for xy in zip(Q_wflow_event_filtered.lon.values,
+                                                         Q_wflow_event_filtered.lat.values)], crs="EPSG:4326")
 gdf_wflow_gauges_utm = gdf_wflow_gauges.to_crs("EPSG:32736")
 
 cluster_id = np.full(len(gdf_wflow_gauges_utm), -1, dtype=int)
@@ -528,7 +526,7 @@ df_stats_40 = pd.DataFrame(columns=['Gauge #', 'wflow [m³]', 'GloFAS [m³]', 'w
 n = len(gauge_ids)
 ncols = 2
 nrows = int(np.ceil(n / ncols))
-fig, axes = plt.subplots(nrows, ncols, figsize=(10, nrows*3), sharex=True, sharey=False)
+fig, axes = plt.subplots(nrows, ncols, figsize=(10, nrows*3), sharex=True, sharey=False, constrained_layout=True)
 axes = axes.flatten()
 
 letters = list(string.ascii_lowercase)
@@ -587,12 +585,12 @@ axes[0].legend()
 
 fig.suptitle("Discharge comparison of wflow with GloFAS during TC Idai", fontsize=13, fontweight='bold')
 fig.savefig("../figures/fS5.png", dpi=300, bbox_inches="tight")
+fig.savefig("../figures/fS5.pdf", dpi=300, bbox_inches="tight")
 
 # Hide empty axes
 for j in range(i+1, len(axes)):
     fig.delaxes(axes[j])
 
-plt.tight_layout()
 plt.show()
 
 print(df_stats_40)
@@ -661,26 +659,13 @@ def plot_gauges_comparison_versions(gauges=["1", "2"], kge_all_v40=None, kge_all
     axes[-1].set_xlabel("Year")
 
     fig.tight_layout()
+    fig.savefig("../figures/fS6.png", dpi=300, bbox_inches="tight")
+    fig.savefig("../figures/fS6.pdf", dpi=300, bbox_inches="tight")
     plt.show()
 
 # Usage
 plot_gauges_comparison_versions(gauges=["1", "2"], kge_all_v40=kge_all_v40, kge_all_v31=kge_all_v31, glofas_ds_v40=glofas_30yr_aligned_v40['discharge'], glofas_ds_v31=glofas_30yr_aligned_v31['discharge'])
 
 
-# #%%
-# # Plot function for gauges comparison of 30yr wflow and GloFAS v3.1 data 
-# plot_gauges_comparison(gauges=["1", "2"], kge_all=kge_all_v31, glofas_ds=glofas_30yr_aligned_v31['discharge'])
-
-
-# # %%
-# # Overview DataFrame with KGE and event volume comparison
-# print("Creating overview DataFrame with KGE and event volume comparison...")
-# df_overview_glofas_v31 = df_kge_v31.copy(deep=True)
-# df_overview_glofas_v31['wflow / glofas event discharge [%]'] = df_stats['wflow / GloFAS [%]']
-# df_overview_glofas_v31['absolute difference [m³ * 1e8]'] = (df_stats['wflow [m³]'] - df_stats['GloFAS [m³]']) / 1e8
-# df_overview_glofas_v31 = df_overview_glofas_v31.set_index('gauge')
-
-# df_overview_glofas_v31
-# # %%
 
 # %%

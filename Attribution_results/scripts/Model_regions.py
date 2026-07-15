@@ -15,7 +15,7 @@ import cartopy.io.shapereader as shpreader
 from matplotlib.patches import ConnectionPatch
 
 #%% Load TC track shapefiles as geopandas geodataframe - obtain from https://www.ncei.noaa.gov/products/international-best-track-archive (v4r01 SI points)
-data_base = "C:/Code/Paper_1/Data_submission"
+data_base = "../data/"
 
 shapefile_path = os.path.join(data_base, "ibtracs/IBTrACS.SI.list.v04r01.points.shp")
 gdf = gpd.read_file(shapefile_path)
@@ -39,7 +39,7 @@ norm = plt.Normalize(wind_min, wind_max)
 
 # %% PLOTTING MODEL DOMAIN FIGURES FOR PAPER
 # Getting the model regions
-gdf_wflow = gpd.read_file(os.path.join(data_base, "wflow/gis/basins.geojson"))
+gdf_wflow = gpd.read_file(os.path.join(data_base, "wflow/basins.geojson"))
 gdf_sfincs = gpd.read_file(os.path.join(data_base, "sfincs/gis/region.geojson"))
 gdf_sfincs = gdf_sfincs.to_crs("EPSG:4326")
 gdf_snapwave = gpd.read_file(os.path.join(data_base, "snapwave/gis/SnapWave_region_sofala_only.shp"))
@@ -79,7 +79,7 @@ ctx.add_basemap(ax, source=ctx.providers.Esri.WorldImagery, zoom=7, crs=tc_idai_
 
 txt = ax.text(
     32.01, -21.99,  # x, y in figure coordinates (0=left/bottom, 1=right/top)
-    "Tiles © Esri -- Source: Esri, i-cubed, USDA, USGS, AEX, \nGeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and \nthe GIS User Community",
+    "Sources: Esri, i-cubed, USDA, USGS, AEX, \nGeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, \nand the GIS User Community | Powered by Esri",
     fontsize=5.5,
     color='white',
     alpha=0.7,
@@ -204,7 +204,7 @@ con_bottom = ConnectionPatch(
 fig.add_artist(con_top)
 fig.add_artist(con_bottom)
 
-fig.savefig("../figures/f02_none.png", dpi=300, bbox_inches="tight", transparent=False)
-# fig.savefig("../figures/f02.pdf", dpi=300, bbox_inches="tight", transparent=False)
+fig.savefig("../figures/f02.png", dpi=300, bbox_inches="tight", transparent=False)
+fig.savefig("../figures/f02.pdf", dpi=300, bbox_inches="tight", transparent=False)
 plt.show()
 # %%
