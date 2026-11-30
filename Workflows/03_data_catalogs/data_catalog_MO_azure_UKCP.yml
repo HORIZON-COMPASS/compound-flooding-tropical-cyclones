@@ -86,7 +86,7 @@ coastal_coupling_msk_SMST:
   uri_resolver:
     name: azure_blob
     options:
-      sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
+      sas_token: sp=racwdli&st=2026-11-30T13:44:43Z&se=2026-12-06T21:59:43Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-30T13:44:43Z&ske=2026-12-06T21:59:43Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=2zUdSQVHU%2Bzxq%2FNpTJt60c4KFNN2%2FajR0cB7BJRRHfs%3D
   provider: azure
   data_type: GeoDataFrame
   driver:
@@ -105,7 +105,7 @@ emodnet:
   uri_resolver:
     name: azure_blob
     options:
-      sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
+      sas_token: sp=racwdli&st=2026-11-30T13:44:43Z&se=2026-12-06T21:59:43Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-30T13:44:43Z&ske=2026-12-06T21:59:43Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=2zUdSQVHU%2Bzxq%2FNpTJt60c4KFNN2%2FajR0cB7BJRRHfs%3D
   provider: azure
   data_type: RasterDataset
   driver:
@@ -232,7 +232,7 @@ fabdem:
   uri_resolver:
     name: azure_blob
     options:
-      sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
+      sas_token: sp=racwdli&st=2026-11-30T13:44:43Z&se=2026-12-06T21:59:43Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-30T13:44:43Z&ske=2026-12-06T21:59:43Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=2zUdSQVHU%2Bzxq%2FNpTJt60c4KFNN2%2FajR0cB7BJRRHfs%3D
   provider: azure
   data_type: RasterDataset
   data_adapter:
@@ -257,7 +257,7 @@ gcn250:
   uri_resolver:
     name: azure_blob
     options:
-      sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
+      sas_token: sp=racwdli&st=2026-11-30T13:44:43Z&se=2026-12-06T21:59:43Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-30T13:44:43Z&ske=2026-12-06T21:59:43Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=2zUdSQVHU%2Bzxq%2FNpTJt60c4KFNN2%2FajR0cB7BJRRHfs%3D
   provider: azure
   data_type: RasterDataset
   driver:
@@ -284,7 +284,7 @@ gebco:
   uri_resolver:
     name: azure_blob
     options:
-      sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
+      sas_token: sp=racwdli&st=2026-11-30T13:44:43Z&se=2026-12-06T21:59:43Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-30T13:44:43Z&ske=2026-12-06T21:59:43Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=2zUdSQVHU%2Bzxq%2FNpTJt60c4KFNN2%2FajR0cB7BJRRHfs%3D
   provider: azure
   data_type: RasterDataset
   data_adapter:
@@ -310,7 +310,7 @@ gswo:
   uri_resolver:
     name: azure_blob
     options:
-      sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
+      sas_token: sp=racwdli&st=2026-11-30T13:44:43Z&se=2026-12-06T21:59:43Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-30T13:44:43Z&ske=2026-12-06T21:59:43Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=2zUdSQVHU%2Bzxq%2FNpTJt60c4KFNN2%2FajR0cB7BJRRHfs%3D
   provider: azure
   data_type: RasterDataset
   driver:
@@ -327,7 +327,7 @@ gswo:
     source_version: v1_1_2019
     nodata: 255
 gtsm_codec_reanalysis_10min_v3: # original
-  uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/forcing/gtsm_codec_10min/reanalysis_waterlevel_10min_{year}_{month:02d}_v3.nc
+  uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/forcing/gtsm_codec_10min_interpolated/reanalysis_waterlevel_10min_{year}_{month:02d}_v3_interpolated.nc
   data_type: GeoDataset
   data_adapter:
     rename:
@@ -344,44 +344,8 @@ gtsm_codec_reanalysis_10min_v3: # original
     crs: 4326
     category: ocean
     source_version: v3
-# factual_relative_gtsm_codec_reanalysis_10min_v3:
-#   uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/forcing/gtsm_codec_10min/FACTUAL_RELATIVE_reanalysis_waterlevel_10min_{year}_{month:02d}_v3.nc
-#   data_type: GeoDataset
-#   data_adapter:
-#     rename:
-#       station_x_coordinate: lon
-#       station_y_coordinate: lat
-#       stations: index
-#   driver:
-#     name: geodataset_xarray
-#     options:
-#       chunks:
-#         stations: 10
-#         time: -1
-#   metadata:
-#     crs: 4326
-#     category: ocean
-#     source_version: v3
-# counterfactual_relative_gtsm_codec_reanalysis_10min_v3:
-#   uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/forcing/gtsm_codec_10min/COUNTERFACTUAL_ST_RELATIVE_reanalysis_waterlevel_10min_{year}_{month:02d}_v3.nc
-#   data_type: GeoDataset
-#   data_adapter:
-#     rename:
-#       station_x_coordinate: lon
-#       station_y_coordinate: lat
-#       stations: index
-#   driver:
-#     name: geodataset_xarray
-#     options:
-#       chunks:
-#         stations: 10
-#         time: -1
-#   metadata:
-#     crs: 4326
-#     category: ocean
-#     source_version: v3
-factual_geocentric_gtsm_codec_reanalysis_10min_v3:
-  uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/forcing/gtsm_codec_10min/FACTUAL_GEOCENTRIC_reanalysis_waterlevel_10min_{year}_{month:02d}_v3.nc
+factual_relative_gtsm_codec_reanalysis_10min_v3:
+  uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/forcing/gtsm_codec_10min_interpolated/FACTUAL_RELATIVE_reanalysis_waterlevel_10min_{year}_{month:02d}_v3.nc
   data_type: GeoDataset
   data_adapter:
     rename:
@@ -398,8 +362,8 @@ factual_geocentric_gtsm_codec_reanalysis_10min_v3:
     crs: 4326
     category: ocean
     source_version: v3
-counterfactual_geocentric_gtsm_codec_reanalysis_10min_v3:
-  uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/forcing/gtsm_codec_10min/COUNTERFACTUAL_ST_GEOCENTRIC_reanalysis_waterlevel_10min_{year}_{month:02d}_v3.nc
+counterfactual_relative_gtsm_codec_reanalysis_10min_v3:
+  uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/forcing/gtsm_codec_10min_interpolated/COUNTERFACTUAL_ST_RELATIVE_reanalysis_waterlevel_10min_{year}_{month:02d}_v3.nc
   data_type: GeoDataset
   data_adapter:
     rename:
@@ -416,56 +380,12 @@ counterfactual_geocentric_gtsm_codec_reanalysis_10min_v3:
     crs: 4326
     category: ocean
     source_version: v3
-highres_dem:
-  uri: https://saokcu5pj5uokvy02.blob.core.windows.net/default/bucket/static/dem.tif
-  uri_resolver:
-    name: azure_blob
-    options:
-      sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
-  provider: azure
-  data_type: RasterDataset
-  driver:
-    name: rasterio
-    options:
-      chunks:
-        x: 3600
-        y: 3600
-  metadata:
-    crs: 4326
-    category: topography
-    unit: m+ODN
-    # The GeoTIFF is int16 with NO nodata tag; sea/void cells are stored as a
-    # literal 0. Declaring it here makes hydromt mask them to NaN *before*
-    # reprojection, so bilinear resampling does not smear 0 into coastal land
-    # cells. The NaNs are then filled by the bathy dataset in elevation.create /
-    # subgrid.create (and by rio_idw for whatever is left).
-    nodata: 0
-    # possibly need some more stuff about the source
-lidar_10m:
-  uri: https://saokcu5pj5uokvy02.blob.core.windows.net/default/bucket/static/LIDAR_Composite_10m_DTM_2022.tif
-  uri_resolver:
-    name: azure_blob
-    options:
-      sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
-  provider: azure
-  data_type: RasterDataset
-  driver:
-    name: rasterio
-    options:
-      chunks:
-        x: 3600
-        y: 3600
-  metadata:
-    # crs: 27700
-    category: topography
-    unit: m+ODN
-    # nodata: -3.402823e+38
 hydro_lakes:
   uri: https://saokcu5pj5uokvy02.blob.core.windows.net/default/bucket/data_static/wflow_global/hydromt/hydrography/lakes/lake-db.fgb
   uri_resolver:
     name: azure_blob
     options:
-      sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
+      sas_token: sp=racwdli&st=2026-11-30T13:44:43Z&se=2026-12-06T21:59:43Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-30T13:44:43Z&ske=2026-12-06T21:59:43Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=2zUdSQVHU%2Bzxq%2FNpTJt60c4KFNN2%2FajR0cB7BJRRHfs%3D
   provider: azure
   data_type: GeoDataFrame
   driver:
@@ -490,7 +410,7 @@ hydro_reservoirs:
   uri_resolver:
     name: azure_blob
     options:
-      sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
+      sas_token: sp=racwdli&st=2026-11-30T13:44:43Z&se=2026-12-06T21:59:43Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-30T13:44:43Z&ske=2026-12-06T21:59:43Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=2zUdSQVHU%2Bzxq%2FNpTJt60c4KFNN2%2FajR0cB7BJRRHfs%3D
   provider: azure
   data_type: GeoDataFrame
   driver:
@@ -527,7 +447,7 @@ ksathorfrac_global:
   uri_resolver:
     name: azure_blob
     options:
-      sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
+      sas_token: sp=racwdli&st=2026-11-30T13:44:43Z&se=2026-12-06T21:59:43Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-30T13:44:43Z&ske=2026-12-06T21:59:43Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=2zUdSQVHU%2Bzxq%2FNpTJt60c4KFNN2%2FajR0cB7BJRRHfs%3D
   provider: azure
   data_type: RasterDataset
   driver:
@@ -549,7 +469,7 @@ ksathorfrac_global:
       good results in regions with geology and soil types similar to the UK. For other
       regions, this has still to be tested. see 10.22541/essoar.174016989.99005964/v1
     source_version: '1.0'
-levees: # haven't tried a run with these yet
+levees:
   uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/static/defs/levees_z/AIMS_levees_fixed.shp
   data_type: GeoDataFrame
   driver:
@@ -559,12 +479,31 @@ levees: # haven't tried a run with these yet
   data_adapter:
     rename:
       z: elevation   # hydromt_sfincs v2 weirs.create reads crest height from 'elevation'; 'z' is silently dropped (-> 0 m)
+lidar_10m:
+  uri: https://saokcu5pj5uokvy02.blob.core.windows.net/default/bucket/static/LIDAR_Composite_10m_DTM_2022.tif
+  uri_resolver:
+    name: azure_blob
+    options:
+      sas_token: sp=racwdli&st=2026-11-30T13:44:43Z&se=2026-12-06T21:59:43Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-30T13:44:43Z&ske=2026-12-06T21:59:43Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=2zUdSQVHU%2Bzxq%2FNpTJt60c4KFNN2%2FajR0cB7BJRRHfs%3D
+  provider: azure
+  data_type: RasterDataset
+  driver:
+    name: rasterio
+    options:
+      chunks:
+        x: 3600
+        y: 3600
+  metadata:
+    # crs: 27700
+    category: topography
+    unit: m+ODN
+    # nodata: -3.402823e+38
 merit_hydro:
   uri: https://saokcu5pj5uokvy02.blob.core.windows.net/default/bucket/data_static/wflow_global/hydromt/topography/merit_hydro/*.tif
   uri_resolver:
     name: azure_blob
     options:
-      sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
+      sas_token: sp=racwdli&st=2026-11-30T13:44:43Z&se=2026-12-06T21:59:43Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-30T13:44:43Z&ske=2026-12-06T21:59:43Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=2zUdSQVHU%2Bzxq%2FNpTJt60c4KFNN2%2FajR0cB7BJRRHfs%3D
   provider: azure
   data_type: RasterDataset
   driver:
@@ -596,7 +535,7 @@ merit_hydro_index:
   uri_resolver:
     name: azure_blob
     options:
-      sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
+      sas_token: sp=racwdli&st=2026-11-30T13:44:43Z&se=2026-12-06T21:59:43Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-30T13:44:43Z&ske=2026-12-06T21:59:43Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=2zUdSQVHU%2Bzxq%2FNpTJt60c4KFNN2%2FajR0cB7BJRRHfs%3D
   provider: azure
   data_type: GeoDataFrame
   driver:
@@ -612,7 +551,7 @@ modis_lai:
   uri_resolver:
     name: azure_blob
     options:
-      sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
+      sas_token: sp=racwdli&st=2026-11-30T13:44:43Z&se=2026-12-06T21:59:43Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-30T13:44:43Z&ske=2026-12-06T21:59:43Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=2zUdSQVHU%2Bzxq%2FNpTJt60c4KFNN2%2FajR0cB7BJRRHfs%3D
   provider: azure
   data_type: RasterDataset
   driver:
@@ -648,7 +587,7 @@ osm_coastlines:
   uri_resolver:
     name: azure_blob
     options:
-      sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
+      sas_token: sp=racwdli&st=2026-11-30T13:44:43Z&se=2026-12-06T21:59:43Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-30T13:44:43Z&ske=2026-12-06T21:59:43Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=2zUdSQVHU%2Bzxq%2FNpTJt60c4KFNN2%2FajR0cB7BJRRHfs%3D
   provider: azure
   data_type: GeoDataFrame
   driver:
@@ -669,7 +608,7 @@ osm_coastlines:
 #   uri_resolver:
 #     name: azure_blob
 #     options:
-#       sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
+#       sas_token: sp=racwdli&st=2026-11-30T13:44:43Z&se=2026-12-06T21:59:43Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-30T13:44:43Z&ske=2026-12-06T21:59:43Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=2zUdSQVHU%2Bzxq%2FNpTJt60c4KFNN2%2FajR0cB7BJRRHfs%3D
 #   provider: azure
 #   data_type: RasterDataset
 #   driver:
@@ -702,7 +641,7 @@ soilgrids:
   uri_resolver:
     name: azure_blob
     options:
-      sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
+      sas_token: sp=racwdli&st=2026-11-30T13:44:43Z&se=2026-12-06T21:59:43Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-30T13:44:43Z&ske=2026-12-06T21:59:43Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=2zUdSQVHU%2Bzxq%2FNpTJt60c4KFNN2%2FajR0cB7BJRRHfs%3D
   provider: azure
   data_adapter:
     rename:
@@ -772,19 +711,12 @@ soilgrids:
     source_url: https://www.isric.org/explore/soilgrids/faq-soilgrids-2017
     source_version: '2017'
   data_type: RasterDataset
-# somerset_flood_defences: # placeholder if use these, would need to store these locally and make sure they're in EPSG4326
-#   uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/static/defs/somerset_flood_defences/Spatial_Flood_Defences_Including_Standardised_AttributesLine.shp
-#   data_type: GeoDataFrame
-#   driver:
-#     name: pyogrio
-#   metadata:
-#     crs: ####
 vito:
   uri: https://saokcu5pj5uokvy02.blob.core.windows.net/default/bucket/data_static/wflow_global/hydromt/landuse/vito/ProbaV_LC100_epoch2015_global_v2.0.2_discrete-classification_EPSG-4326.tif
   uri_resolver:
     name: azure_blob
     options:
-      sas_token: sp=racwdli&st=2026-11-02T10:15:23Z&se=2026-11-08T18:30:23Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-02T10:15:23Z&ske=2026-11-08T18:30:23Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=OOV7SLH6PjVMj6FEXV6MKNYdD33x%2FQtt7PKPYPqy4wQ%3D
+      sas_token: sp=racwdli&st=2026-11-30T13:44:43Z&se=2026-12-06T21:59:43Z&skoid=f7722725-91c9-406d-b28e-a408e8cf1767&sktid=17f18161-20d7-4746-87fd-50fe3e3b6619&skt=2026-11-30T13:44:43Z&ske=2026-12-06T21:59:43Z&sks=b&skv=2026-02-06&spr=https&sv=2026-02-06&sr=c&sig=2zUdSQVHU%2Bzxq%2FNpTJt60c4KFNN2%2FajR0cB7BJRRHfs%3D
   provider: azure
   data_type: RasterDataset
   driver:
@@ -807,7 +739,7 @@ vito_mapping:
     name: pandas
     options:
       index_col: 0
-walls: # haven't tried a run with these yet
+walls:
   uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/static/defs/walls_z/walls_z.shp
   data_type: GeoDataFrame
   driver:
@@ -816,4 +748,4 @@ walls: # haven't tried a run with these yet
     crs: 4326
   data_adapter:
     rename:
-      z: elevation   # hydromt_sfincs v2 weirs.create reads crest height from 'elevation'; 'z' is silently dropped (-> 0 m)
+      z: elevation

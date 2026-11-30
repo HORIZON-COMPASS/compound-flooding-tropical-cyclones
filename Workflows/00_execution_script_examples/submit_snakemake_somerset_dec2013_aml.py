@@ -43,7 +43,7 @@ CODE_DIR = REPO_ROOT / "Workflows"                    # snapshot uploaded with t
 # other file in it (e.g. this script) would trigger a full image rebuild when edited.
 DOCKER_DIR = Path(__file__).parent / "aml_image"
 
-CONFIG_FILE = "config_general_somerset_TESTS.yml"     # point to configuration file for the run
+CONFIG_FILE = "config_general_somerset_RUNS.yml"     # point to configuration file for the run
 SNAKEFILE = "snakefile_all_wflow_sfincs.smk"
 N_CORES = 16                                          # Standard_E16ds_v4
 
@@ -123,8 +123,8 @@ snakemake_cmd = (
 )
 
 command_job = command(
-    display_name="cluster_test",
-    experiment_name="compass-somerset-tests",
+    display_name="burn_3months_ogSL_Factualprecip",
+    experiment_name="compass-somerset-runs",
     description="Snakemake all_wflow_sfincs workflow, Somerset winter 2013-14 compound event.",
     code=str(CODE_DIR),
     command=snakemake_cmd,
