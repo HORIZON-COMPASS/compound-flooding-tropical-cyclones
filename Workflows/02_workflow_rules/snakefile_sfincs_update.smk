@@ -77,7 +77,7 @@ def get_sfincs_run_input(wildcards):
     # With skip_discharge_forcing the Wflow coupling (sfincs.dis) is not needed, so SFINCS runs
     # straight from sfincs.inp and Wflow is not triggered.
     run_dir = join(root_dir, dir_runs, wildcards.region, wildcards.runname, "sfincs",
-                   f"event_tp_{wildcards.precip_forcing}_CF{wildcards.CF_rain}_{wildcards.tidemodel}_CF{wildcards.CF_SLR}_{wildcards.wind_forcing}_CF{wildcards.CF_wind}")
+                   f"event_{wildcards.precip_forcing}_{wildcards.coastal_ts}")
     if get_skip_discharge_forcing(wildcards):
         return join(run_dir, "sfincs.inp")
     return join(run_dir, "sfincs.dis")
@@ -91,32 +91,25 @@ def get_cf_datacatalog(wildcards):
 runname_ids = list(config['runname_ids'].keys())
 region = [value['region'] for key, value in config['runname_ids'].items()]
 precip_forcing = [value['precip_forcing'] for key, value in config['runname_ids'].items()]
-tidemodel = [value['tidemodel'] for key, value in config['runname_ids'].items()]
-wind_forcing = [value['wind_forcing'] for key, value in config['runname_ids'].items()]
-CF_rain = [value['CF_value_rain'] for key, value in config['runname_ids'].items()]
-CF_SLR = [value['CF_value_SLR'] for key, value in config['runname_ids'].items()]
-CF_wind = [value['CF_value_wind'] for key, value in config['runname_ids'].items()]
+coastal_ts = [value['coastal_ts'] for key, value in config['runname_ids'].items()]
 
 # To prevent unwanted wildcard underscore splitting
 wildcard_constraints:
     precip_forcing='|'.join([re.escape(x) for x in precip_forcing]),
-    wind_forcing='|'.join([re.escape(x) for x in wind_forcing]),
-    CF_SLR=r"-?\d*\.?\d+",  # Matches integer and floating-point numbers (positive and negative)
-    CF_wind=r"-?\d*\.?\d+",
-    CF_rain=r"-?\d*\.?\d+",
+    coastal_ts='|'.join([re.escape(x) for x in coastal_ts]),
 
+# One run per runname_id: scenarios are defined by the data catalog entries (precip_forcing, coastal_ts)
 run_combinations = []
 for key, value in config['runname_ids'].items():
-    for tp, slr, wind in product(value['CF_value_rain'], value['CF_value_SLR'], value['CF_value_wind']):
-        run_combinations.append((value['region'], key, value['dfm_res'], value['bathy'], value['precip_forcing'], tp, value['tidemodel'], slr, value['wind_forcing'], wind))
+    run_combinations.append((value['region'], key, value['precip_forcing'], value['coastal_ts']))
 
 # Unpack into separate wildcard lists
-region, runname_ids, dfm_res, bathy, precip_forcing, CF_rain, tidemodel, CF_SLR, wind_forcing, CF_wind = zip(*run_combinations)
+region, runname_ids, precip_forcing, coastal_ts = zip(*run_combinations)
 
 rule all_sfincs_update:
     input:
-        expand(join(root_dir, dir_runs, "{region}", "{runname}", "sfincs","event_tp_{precip_forcing}_CF{CF_rain}_{tidemodel}_CF{CF_SLR}_{wind_forcing}_CF{CF_wind}", "plot_output", "sfincs_basemap.png"), zip, region=region, runname=runname_ids, precip_forcing=precip_forcing, CF_rain=CF_rain, tidemodel=tidemodel, CF_SLR=CF_SLR, wind_forcing=wind_forcing, CF_wind=CF_wind),
-        # expand(join(root_dir,  dir_runs, "{region}", "{runname}", "sfincs","event_tp_{precip_forcing}_CF{CF_rain}_{tidemodel}_CF{CF_SLR}_{wind_forcing}_CF{CF_wind}", "sfincs.dis"), zip, region=region, runname=runname_ids, precip_forcing=precip_forcing, CF_rain=CF_rain, tidemodel=tidemodel, CF_SLR=CF_SLR, wind_forcing=wind_forcing, CF_wind=CF_wind),
+        expand(join(root_dir, dir_runs, "{region}", "{runname}", "sfincs","event_{precip_forcing}_{coastal_ts}", "plot_output", "sfincs_basemap.png"), zip, region=region, runname=runname_ids, precip_forcing=precip_forcing, coastal_ts=coastal_ts),
+        # expand(join(root_dir,  dir_runs, "{region}", "{runname}", "sfincs","event_{precip_forcing}_{coastal_ts}", "sfincs.dis"), zip, region=region, runname=runname_ids, precip_forcing=precip_forcing, coastal_ts=coastal_ts),
 
 rule add_forcing_coastal_meteo_sfincs:
     input:
@@ -125,40 +118,41 @@ rule add_forcing_coastal_meteo_sfincs:
         tc_name = get_tcname,
         dir_run_no_forcing = directory(join(root_dir, dir_models, "{region}", "{runname}", "sfincs")),
         dir_run_with_forcing = lambda wildcards: directory(join(root_dir, dir_runs, wildcards.region, wildcards.runname, "sfincs", 
-                                                                  f"event_tp_{wildcards.precip_forcing}_CF{wildcards.CF_rain}_{wildcards.tidemodel}_CF{wildcards.CF_SLR}_{wildcards.wind_forcing}_CF{wildcards.CF_wind}")),
+                                                                  f"event_{wildcards.precip_forcing}_{wildcards.coastal_ts}")),
         data_cats = get_datacatalog,
         wind_forcing = get_wind_forcing,
         start_time = get_starttime, 
         end_time = get_endtime,
         use_dfm = get_use_dfm,
         coastal_ts = get_coastal_ts,
-        dfm_output = lambda wildcards: f"dfm_output_event_{config['runname_ids'][wildcards.runname]['dfm_res']}_{config['runname_ids'][wildcards.runname]['bathy']}_{wildcards.tidemodel}_CF{wildcards.CF_SLR}_{wildcards.wind_forcing}_CF{wildcards.CF_wind}",
+        dfm_output = lambda wildcards: f"dfm_output_event_{config['runname_ids'][wildcards.runname]['dfm_res']}_{config['runname_ids'][wildcards.runname]['bathy']}_{config['runname_ids'][wildcards.runname]['tidemodel']}_CF0_{config['runname_ids'][wildcards.runname]['wind_forcing']}_CF0",
         utmzone = get_utmzone,
         sfincs_obs_points = lambda wildcards: join(root_dir, dir_data, "sfincs_obs_points", config["runname_ids"][wildcards.runname]["sfincs_obs_file"]),
         skip_coastal_forcing = get_skip_coastal_forcing,
         skip_discharge_forcing = get_skip_discharge_forcing,
         skip_precip_forcing = get_skip_precip_forcing,
+        sfincs_dtmapout = lambda wildcards: config["runname_ids"][wildcards.runname].get("sfincs_dtmapout", 3600),
     output:
         # sfincs.inp is always produced (with or without coastal forcing); sfincs.bzs only exists
         # when coastal water levels are added, so use sfincs.inp as the rule's output to allow
         # skip_coastal_forcing (e.g. a precip+wflow fluvial case with no coastal data).
-        inp_file = join(root_dir,  dir_runs, "{region}", "{runname}", "sfincs","event_tp_{precip_forcing}_CF{CF_rain}_{tidemodel}_CF{CF_SLR}_{wind_forcing}_CF{CF_wind}", "sfincs.inp"),
+        inp_file = join(root_dir,  dir_runs, "{region}", "{runname}", "sfincs","event_{precip_forcing}_{coastal_ts}", "sfincs.inp"),
     script:
         join( '..', "04_scripts", "model_building", "sfincs", "update_sfincs_coastal_forcing.py")
 
 rule update_dis_forcing_sfincs:
     input:
-        inp_file = join(root_dir,  dir_runs, "{region}", "{runname}", "sfincs","event_tp_{precip_forcing}_CF{CF_rain}_{tidemodel}_CF{CF_SLR}_{wind_forcing}_CF{CF_wind}", "sfincs.inp"),
-        wflow_output = join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "events", "run_default", "output_scalar.nc"), # do not change!
-        # wflow_dis_no_bankfull = join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "events", "run_default", "wflow_dis_no_qbankfull.csv"),
+        inp_file = join(root_dir,  dir_runs, "{region}", "{runname}", "sfincs","event_{precip_forcing}_{coastal_ts}", "sfincs.inp"),
+        wflow_output = join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "events", "run_default", "output_scalar.nc"), # do not change!
+        # wflow_dis_no_bankfull = join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "events", "run_default", "wflow_dis_no_qbankfull.csv"),
     params:
         dir_run_with_forcing = lambda wildcards: directory(join(root_dir, dir_runs, wildcards.region, wildcards.runname, "sfincs", 
-                                                                  f"event_tp_{wildcards.precip_forcing}_CF{wildcards.CF_rain}_{wildcards.tidemodel}_CF{wildcards.CF_SLR}_{wildcards.wind_forcing}_CF{wildcards.CF_wind}")),
-        wflow_root_forcing = directory(join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}")),
+                                                                  f"event_{wildcards.precip_forcing}_{wildcards.coastal_ts}")),
+        wflow_root_forcing = directory(join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}")),
         wflow_base = directory(join(root_dir, dir_models, "{region}", "{runname}", "wflow")),
         data_cats = get_datacatalog,
     output:
-        dis_file = join(root_dir,  dir_runs, "{region}", "{runname}", "sfincs","event_tp_{precip_forcing}_CF{CF_rain}_{tidemodel}_CF{CF_SLR}_{wind_forcing}_CF{CF_wind}", "sfincs.dis"),
+        dis_file = join(root_dir,  dir_runs, "{region}", "{runname}", "sfincs","event_{precip_forcing}_{coastal_ts}", "sfincs.dis"),
     script:
         join( '..', "04_scripts", "model_building", "sfincs", "update_sfincs_dis_forcing.py")
 
@@ -169,11 +163,11 @@ rule run_sfincs_model:
         forcing_file = get_sfincs_run_input,
     params:
         dir_run_with_forcing = lambda wildcards: directory(join(root_dir, dir_runs, wildcards.region, wildcards.runname, "sfincs", 
-                                                                  f"event_tp_{wildcards.precip_forcing}_CF{wildcards.CF_rain}_{wildcards.tidemodel}_CF{wildcards.CF_SLR}_{wildcards.wind_forcing}_CF{wildcards.CF_wind}")),
+                                                                  f"event_{wildcards.precip_forcing}_{wildcards.coastal_ts}")),
         exe = join(root_dir, dir_models, "00_executables", "SFINCS_v2.1.1_Dollerup_release_exe", 'sfincs.exe'),
         sfincs_sif = join(root_dir, dir_models, "00_executables", "sfincs-cpu_v2.4.1.sif"),
     output:
-        mapout = join(root_dir, dir_runs, "{region}", "{runname}", "sfincs","event_tp_{precip_forcing}_CF{CF_rain}_{tidemodel}_CF{CF_SLR}_{wind_forcing}_CF{CF_wind}", "sfincs_map.nc"),
+        mapout = join(root_dir, dir_runs, "{region}", "{runname}", "sfincs","event_{precip_forcing}_{coastal_ts}", "sfincs_map.nc"),
     run:
         if os.name == 'nt':
             import subprocess
@@ -191,13 +185,13 @@ rule run_sfincs_model:
 
 rule sfincs_plot_floodmap:
     input:
-        mapout = join(root_dir, dir_runs, "{region}", "{runname}", "sfincs","event_tp_{precip_forcing}_CF{CF_rain}_{tidemodel}_CF{CF_SLR}_{wind_forcing}_CF{CF_wind}", "sfincs_map.nc"),
+        mapout = join(root_dir, dir_runs, "{region}", "{runname}", "sfincs","event_{precip_forcing}_{coastal_ts}", "sfincs_map.nc"),
     params:
-        dir_run = directory(join(root_dir, dir_runs, "{region}", "{runname}", "sfincs","event_tp_{precip_forcing}_CF{CF_rain}_{tidemodel}_CF{CF_SLR}_{wind_forcing}_CF{CF_wind}")),
+        dir_run = directory(join(root_dir, dir_runs, "{region}", "{runname}", "sfincs","event_{precip_forcing}_{coastal_ts}")),
         dir_model_no_forcing = directory(join(root_dir, dir_models, "{region}", "{runname}", "sfincs")),
         datacat = get_datacatalog
     output:
-        figure   = join(root_dir, dir_runs, "{region}", "{runname}", "sfincs","event_tp_{precip_forcing}_CF{CF_rain}_{tidemodel}_CF{CF_SLR}_{wind_forcing}_CF{CF_wind}", "plot_output", "sfincs_basemap.png"),  
-        floodmap = join(root_dir, dir_runs, "{region}", "{runname}", "sfincs","event_tp_{precip_forcing}_CF{CF_rain}_{tidemodel}_CF{CF_SLR}_{wind_forcing}_CF{CF_wind}", "plot_output", "floodmap.tif") 
+        figure   = join(root_dir, dir_runs, "{region}", "{runname}", "sfincs","event_{precip_forcing}_{coastal_ts}", "plot_output", "sfincs_basemap.png"),  
+        floodmap = join(root_dir, dir_runs, "{region}", "{runname}", "sfincs","event_{precip_forcing}_{coastal_ts}", "plot_output", "floodmap.tif") 
     script:
         join(curdir,  '..', "04_scripts", "postprocessing", "sfincs", "sfincs_postprocess.py")

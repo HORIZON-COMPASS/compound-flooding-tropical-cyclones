@@ -19,16 +19,12 @@ if "snakemake" in locals():
     end_time             = snakemake.params.end_time
     data_cat             = snakemake.params.data_cat
     precip_forcing       = snakemake.wildcards.precip_forcing
-    CF_rain              = float(snakemake.wildcards.CF_rain)
-    CF_rain_txt          = snakemake.wildcards.CF_rain
     meteo_fn             = snakemake.params.forcing
 else:
     tc_name              = "Idai"
     precip_forcing       = "era5_hourly"
-    CF_rain              = -7
-    CF_rain_txt          = f"{CF_rain}"
     wflow_root_noforcing = "/p/11210471-001-compass/02_Models/sofala/Idai/wflow"
-    wflow_root_forcing   = f"/p/11210471-001-compass/03_Runs/sofala/Idai/wflow/event_precip_{precip_forcing}_CF{CF_rain_txt}"
+    wflow_root_forcing   = f"/p/11210471-001-compass/03_Runs/sofala/Idai/wflow/event_precip_{precip_forcing}"
     start_time           = "20190309 000000"
     end_time             = "20190325 060000"
     data_cat             = ['../../../03_data_catalogs/datacatalog_general_v1___linux.yml',
@@ -66,13 +62,8 @@ steps = [
     }},
 ]
 
-# Rainfall forcing (factual uses the raw product; counterfactual uses the CF-shifted product)
-if CF_rain is None:
-    print("Error: CF_rain value not found")
-elif CF_rain == 0:
-    steps.append({"setup_precip_forcing": {"precip_fn": precip_forcing, "precip_clim_fn": None}})
-else:
-    steps.append({"setup_precip_forcing": {"precip_fn": f'{precip_forcing}_CF{CF_rain_txt}_{tc_name}', "precip_clim_fn": None}})
+# Rainfall forcing: scenarios are selected via the precip_forcing data catalog entry
+steps.append({"setup_precip_forcing": {"precip_fn": precip_forcing, "precip_clim_fn": None}})
 
 # %%
 # Relocate to the events run dir, apply steps without writing, then write forcing + config only

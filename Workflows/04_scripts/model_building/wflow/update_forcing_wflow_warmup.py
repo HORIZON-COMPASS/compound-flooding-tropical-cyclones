@@ -18,10 +18,8 @@ if "snakemake" in locals():
     data_cat = snakemake.params.data_cat
 else:
     precip_forcing = "era5_hourly"
-    CF_rain = 0
-    CF_rain_txt = "0"
     wflow_root_noforcing = "/p/11210471-001-compass/02_Models/sofala/Idai/wflow"
-    wflow_root_forcing = f"/p/11210471-001-compass/03_Runs/sofala/Idai/wflow/event_precip_{precip_forcing}_CF{CF_rain_txt}"
+    wflow_root_forcing = f"/p/11210471-001-compass/03_Runs/sofala/Idai/wflow/event_precip_{precip_forcing}"
     start_time = "20190309 000000"
     end_time = "20190325 060000"
     data_cat = [

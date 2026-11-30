@@ -22,7 +22,7 @@ if "snakemake" in locals():
     sfincs_mod_no_forcing   = snakemake.params.dir_run_no_forcing
     sfincs_mod_with_forcing = snakemake.params.dir_run_with_forcing
     data_cats               = snakemake.params.data_cats
-    wind_forcing            = snakemake.wildcards.wind_forcing
+    wind_forcing            = snakemake.params.wind_forcing
     start_time              = snakemake.params.start_time
     end_time                = snakemake.params.end_time
     precip_forcing          = snakemake.wildcards.precip_forcing
@@ -35,11 +35,7 @@ if "snakemake" in locals():
     skip_coastal_forcing    = snakemake.params.get('skip_coastal_forcing', False)
     skip_discharge_forcing  = snakemake.params.get('skip_discharge_forcing', False)
     skip_precip_forcing     = snakemake.params.get('skip_precip_forcing', False)
-    # Optional wildcards for counterfactual scenarios (may not exist in simplified workflows)
-    CF_wind_txt             = getattr(snakemake.wildcards, 'CF_wind', '0')
-    CF_rain                 = float(snakemake.wildcards.CF_rain)
-    CF_rain_txt             = snakemake.wildcards.CF_rain
-    CF_SLR_txt              = getattr(snakemake.wildcards, 'CF_SLR', '0')
+    dtmapout                = float(snakemake.params.get('sfincs_dtmapout', 3600))
 else:
     region                  = "durban"
     utmzone                 = '36s'
@@ -49,16 +45,13 @@ else:
     dfm_res                 = "450"
     bathy                   = "gebco2024_MZB"
     tidemodel               = 'GTSMv41opendap'
+    coastal_ts              = "gtsm_codec_reanalysis_hourly_v3"
     data_cats               = [
         '../../../03_data_catalogs/datacatalog_general_v1___linux.yml',
         '../../../03_data_catalogs/datacatalog_SFINCS_obspoints_v1___linux.yml',
         '../../../03_data_catalogs/datacatalog_SFINCS_coastal_coupling_v1___linux.yml',
         '../../../03_data_catalogs/datacatalog_CF_forcing_v1___linux.yml',
     ]
-    CF_rain                 = 0
-    CF_rain_txt             = f"{CF_rain}"
-    CF_SLR_txt              = "0"
-    CF_wind_txt             = "0"
     start_time = "20220410 000000"
     end_time = "20220413 000000"
     use_dfm                 = False
@@ -66,10 +59,10 @@ else:
     skip_coastal_forcing    = True
     skip_discharge_forcing  = True
     skip_precip_forcing     = False
+    dtmapout                = 3600
     sfincs_mod_no_forcing   = f"/p/11210471-001-compass/02_Models/{region}/Durban2022/sfincs"
-    sfincs_mod_with_forcing = f"/p/11210471-001-compass/03_Runs/{region}/Durban2022/sfincs/event_precip_{precip_forcing}_CF{CF_rain_txt}_{wind_forcing}"
+    sfincs_mod_with_forcing = f"/p/11210471-001-compass/03_Runs/{region}/Durban2022/sfincs/event_{precip_forcing}_{coastal_ts}"
     obs_points              = "/p/11210471-001-compass/01_Data/sfincs_obs_points/obs_locs_durban.geojson"
-    coastal_ts = "gtsm_codec_reanalysis_hourly_v3"
 
 
 # %%
@@ -82,9 +75,17 @@ if not exists(sfincs_mod_with_forcing):
 # Build the v1 steps list. Order matters: config first, then the forcing components.
 steps = []
 
+# SFINCS only creates sfincs_map.nc when dtmapout > 0, and zsmax (dtmaxout) is written into
+# that file, so dtmapout=0 would lose the max flood maps. Use a large value to thin the output.
+if dtmapout <= 0:
+    raise ValueError(
+        f"sfincs_dtmapout={dtmapout}: must be > 0, otherwise SFINCS writes no sfincs_map.nc "
+        "(and so no zsmax). Use a large interval (e.g. 86400) to reduce the map output size."
+    )
+
 # Base config (replaces setup_config): time + output settings
 config_data = {
-    'dtout': 3600,       # hourly snapshots in sfincs_map.nc (written as dtmapout)
+    'dtmapout': dtmapout,  # snapshot interval in sfincs_map.nc; run config key sfincs_dtmapout (v2 ignores the old 'dtout' alias)
     'dtmaxout': 86400,   # 24-h zsmax windows; sfincs_postprocess.py plots one map per window
     'dthisout': 3600,
     'storemeteo': 1,
@@ -97,13 +98,8 @@ config_data = {
 # Rainfall forcing (setup_precip_forcing_from_grid -> precipitation.create)
 if skip_precip_forcing:
     logger.info("Skipping precipitation forcing on the SFINCS grid (skip_precip_forcing=True)")
-elif CF_rain is None:
-    print("Error: CF_rain value not found")
 else:
-    if CF_rain == 0:
-        precip_name = precip_forcing
-    else:
-        precip_name = f'{precip_forcing}_CF{CF_rain_txt}_{tc_name}'
+    precip_name = precip_forcing
     steps.append({"precipitation.create": dict(precip=precip_name, aggregate=False)})
 
 # Coastal water level forcing (setup_waterlevel_forcing -> water_level.create)
@@ -219,8 +215,11 @@ mod.plot_forcing()
 # Copy the subgrid folder from the base model to the event model for result postprocessing.
 # Always overwrite: a stale dep_subgrid.tif from an earlier build would no longer match
 # sfincs_subgrid.nc and give misleading downscaled flood maps.
-shutil.copytree(os.path.join(sfincs_mod_no_forcing, 'subgrid'),
-                os.path.join(sfincs_mod_with_forcing, 'subgrid'),
-                dirs_exist_ok=True)
+# Models built without subgrid.create have no subgrid folder; nothing to copy then.
+subgrid_src = os.path.join(sfincs_mod_no_forcing, 'subgrid')
+if os.path.isdir(subgrid_src):
+    shutil.copytree(subgrid_src,
+                    os.path.join(sfincs_mod_with_forcing, 'subgrid'),
+                    dirs_exist_ok=True)
 
 # %%

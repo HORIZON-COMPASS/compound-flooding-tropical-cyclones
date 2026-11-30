@@ -28,10 +28,8 @@ else:
         '../../../03_data_catalogs/datacatalog_SFINCS_coastal_coupling.yml',
         '../../../03_data_catalogs/datacatalog_CF_forcing.yml'
         ]
-    CF_SLR_txt           = "0"
-    CF_wind_txt          = "-10"
-    CF_rain_txt          = "0"
-    model_name           = f"event_tp_{precip_forcing}_CF{CF_rain_txt}_{tidemodel}_CF{CF_SLR_txt}_{wind_forcing}_CF{CF_wind_txt}"
+    coastal_ts           = 'gtsm_codec_reanalysis_hourly_v3'
+    model_name           = f"event_{precip_forcing}_{coastal_ts}"
     dir_run            = f"p:/11210471-001-compass/03_runs/{region}/{tc_name}/sfincs/{model_name}"
     mapfile              = f"{dir_run}/sfincs_map.nc"
     outfile              = f"{dir_run}/plot_output/sfincs_basemap.png"
@@ -51,9 +49,15 @@ mod = SfincsModel(sfincs_root, data_libs=datacat, mode="r")
 # mod.data_catalog.from_yml(datacat)
 #mod.data_catalog.from_yml(datacat,root='p:/') # ---> FOR WINDOWS
 #%%
-# select our highest-resolution elevation dataset
+# select our highest-resolution elevation dataset: the subgrid topography if the model has
+# one, otherwise the regular grid elevation (model built without subgrid.create)
 depfile = join(dir_run, "subgrid", "dep_subgrid.tif")
-da_dep = mod.data_catalog.get_rasterdataset(depfile)
+has_subgrid = os.path.isfile(depfile)
+if has_subgrid:
+    da_dep = mod.data_catalog.get_rasterdataset(depfile)
+else:
+    print(f"No {depfile}; using regular grid elevation (dep) for flood maps")
+    da_dep = mod.grid.data["dep"]
 
 # read global surface water occurance (GSWO) data to mask permanent water
 # v1: model.region component is gone; use the grid component's region geometry
@@ -67,16 +71,17 @@ ds_map, _ = utils.read_sfincs_map_results(mapfile, ds_like=mod.grid.mask)
 # Guard against a stale/mismatched dep_subgrid.tif (e.g. left over from an older build):
 # its per-cell minimum must equal the bed level (zb = subgrid zmin) the simulation used,
 # otherwise the downscaled flood map does not represent this model run.
-da_zb = ds_map["zb"]
-da_dep_cellmin = da_dep.raster.reproject_like(da_zb, method="min")
-valid = da_zb.notnull() & da_dep_cellmin.notnull()
-frac_mismatch = float((abs(da_dep_cellmin - da_zb) > 0.01).where(valid).mean())
-if frac_mismatch > 0.01:
-    raise ValueError(
-        f"{depfile} does not match the subgrid used by this run "
-        f"({frac_mismatch:.1%} of cells differ from zb in sfincs_map.nc). "
-        "Rebuild the model / copy the dep_subgrid.tif that belongs to sfincs_subgrid.nc."
-    )
+if has_subgrid:
+    da_zb = ds_map["zb"]
+    da_dep_cellmin = da_dep.raster.reproject_like(da_zb, method="min")
+    valid = da_zb.notnull() & da_dep_cellmin.notnull()
+    frac_mismatch = float((abs(da_dep_cellmin - da_zb) > 0.01).where(valid).mean())
+    if frac_mismatch > 0.01:
+        raise ValueError(
+            f"{depfile} does not match the subgrid used by this run "
+            f"({frac_mismatch:.1%} of cells differ from zb in sfincs_map.nc). "
+            "Rebuild the model / copy the dep_subgrid.tif that belongs to sfincs_subgrid.nc."
+        )
 
 #%%
 ### PLOT BASEMAP

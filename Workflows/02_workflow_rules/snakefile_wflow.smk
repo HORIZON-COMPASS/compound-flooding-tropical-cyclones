@@ -62,25 +62,22 @@ def get_datacatalog(wildcards):
 runname_ids = list(config['runname_ids'].keys())
 region = [value['region'] for key, value in config['runname_ids'].items()]
 precip_forcing = [value['precip_forcing'] for key, value in config['runname_ids'].items()]
-CF_rain = [value['CF_value_rain'] for key, value in config['runname_ids'].items()]
 
 # To prevent unwanted wildcard underscore splitting
 wildcard_constraints:
     precip_forcing='|'.join([re.escape(x) for x in precip_forcing]),
-    CF_rain=r"-?\d*\.?\d+", # Matches integer and floating-point numbers (positive and negative)
 
 run_combinations = []
 for key, value in config['runname_ids'].items():
-    for tp in (value['CF_value_rain']):
-        run_combinations.append((value['region'], key, value['precip_forcing'], tp))
+    run_combinations.append((value['region'], key, value['precip_forcing']))
 
 # Unpack into separate wildcard lists
-region, runname_ids, precip_forcing, CF_rain = zip(*run_combinations)
+region, runname_ids, precip_forcing = zip(*run_combinations)
 
 rule all_wflow:
     input:
-        expand(join(root_dir, dir_runs, "{region}", "{runname}", "wflow", "event_precip_{precip_forcing}_CF{CF_rain}", "events", "run_default", "output_scalar.nc"), zip, region=region, runname=runname_ids, precip_forcing=precip_forcing, CF_rain=CF_rain),
-        # expand(join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "events", "run_default", "wflow_dis_no_qbankfull.csv"), zip, region=region, runname=runname_ids, precip_forcing=precip_forcing, CF_rain=CF_rain),
+        expand(join(root_dir, dir_runs, "{region}", "{runname}", "wflow", "event_precip_{precip_forcing}", "events", "run_default", "output_scalar.nc"), zip, region=region, runname=runname_ids, precip_forcing=precip_forcing),
+        # expand(join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "events", "run_default", "wflow_dis_no_qbankfull.csv"), zip, region=region, runname=runname_ids, precip_forcing=precip_forcing),
 
 rule make_base_model_wflow:
     input:
@@ -106,11 +103,11 @@ rule update_forcing_wflow_warmup:
         toml_file = join(root_dir, dir_models, "{region}", "{runname}", "wflow", 'wflow_sbm.toml'),
         staticmaps = join(root_dir, dir_models, "{region}", "{runname}", "wflow", 'staticmaps.nc'), 
     output:
-        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "warmup", "inmaps.nc"),
-        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "warmup", "wflow_sbm.toml"),
+        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "warmup", "inmaps.nc"),
+        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "warmup", "wflow_sbm.toml"),
     params:
         wflow_root_noforcing = join(root_dir, dir_models, "{region}", "{runname}", "wflow"),
-        wflow_root_forcing= join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}"),
+        wflow_root_forcing= join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}"),
         start_time = get_start_time,
         end_time = get_end_time,
         data_cat = get_datacatalog,
@@ -122,13 +119,13 @@ rule update_forcing_wflow_event:
     input: 
         toml_file = join(root_dir, dir_models, "{region}", "{runname}", "wflow", 'wflow_sbm.toml'),
         staticmaps = join(root_dir, dir_models, "{region}", "{runname}", "wflow", 'staticmaps.nc'), 
-        previous_rule = join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "warmup", "inmaps.nc")
+        previous_rule = join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "warmup", "inmaps.nc")
     output:
-        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "events", "inmaps.nc"),
-        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "events", "wflow_sbm.toml"),
+        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "events", "inmaps.nc"),
+        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "events", "wflow_sbm.toml"),
     params:
         wflow_root_noforcing = directory(join(root_dir, dir_models, "{region}", "{runname}", "wflow")),
-        wflow_root_forcing= directory(join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}")),
+        wflow_root_forcing= directory(join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}")),
         start_time = get_start_time,
         end_time = get_end_time,
         forcing = get_meteo_forcing,
@@ -140,11 +137,11 @@ rule update_forcing_wflow_event:
 rule run_wflow_warmup:
     threads: 16
     input:
-        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "warmup", "inmaps.nc"),
-        toml = join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "warmup", "wflow_sbm.toml"),
-        previous_rule = join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "events", "inmaps.nc"),  
+        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "warmup", "inmaps.nc"),
+        toml = join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "warmup", "wflow_sbm.toml"),
+        previous_rule = join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "events", "inmaps.nc"),  
     output:
-        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "events", "instate", "instates.nc"),
+        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "events", "instate", "instates.nc"),
     params:
         exe = join(root_dir, dir_models, "00_executables", "wflow0.8.1", "wflow_cli", "bin", "wflow_cli.exe"),
         julia_env_fn = "~/.julia/environments/wflow1"  # Wflow.jl 1.0.2 (v1); v1.9 env has v0.8
@@ -160,11 +157,11 @@ rule run_wflow_warmup:
 rule run_wflow_event:
     threads: 16
     input:
-        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "events", "instate", "instates.nc"),
-        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "events", "inmaps.nc"),
-        toml = join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "events", "wflow_sbm.toml"),
+        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "events", "instate", "instates.nc"),
+        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "events", "inmaps.nc"),
+        toml = join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "events", "wflow_sbm.toml"),
     output:
-        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "events", "run_default", "output_scalar.nc"),
+        join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "events", "run_default", "output_scalar.nc"),
     params:
         exe = join(root_dir, dir_models, "00_executables", "wflow0.8.1", "wflow_cli", "bin", "wflow_cli.exe"),
         julia_env_fn = "~/.julia/environments/wflow1",  # Wflow.jl 1.0.2 (v1); v1.9 env has v0.8
@@ -177,12 +174,12 @@ rule run_wflow_event:
 # # remove bankfull discharge 
 # rule postprocess_discharge:
 #     input:
-#         join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "events", "run_default", "output_scalar.nc"),
+#         join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "events", "run_default", "output_scalar.nc"),
 #         join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF0_30yr", "warmup", "run_default", "output_scalar.nc"),
 #     output:
-#         join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}", "events", "run_default", "wflow_dis_no_qbankfull.csv")
+#         join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}", "events", "run_default", "wflow_dis_no_qbankfull.csv")
 #     params:
 #         wflow_root_forcing_30yr = directory(join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF0_30yr")),
-#         wflow_root_forcing = directory(join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}_CF{CF_rain}")),
+#         wflow_root_forcing = directory(join(root_dir, dir_runs, "{region}", "{runname}", "wflow","event_precip_{precip_forcing}")),
 #         data_cat = get_datacatalog,
 #     script: join(curdir, '..',  "04_scripts", "postprocessing", "wflow", "calculate_and_remove_qbankfull.py")
