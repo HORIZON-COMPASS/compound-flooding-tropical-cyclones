@@ -39,7 +39,7 @@ matplotlib = "*"
 toml = "*"
 libnetcdf = "*"
 hydromt = ">=0.10.0, <1.0.0"
-snakemake = "*"
+snakemake = ">=8.10.6,<8.11"
 snakemake-executor-plugin-cluster-generic = "*"
 
 [feature.sfincs.dependencies]
@@ -78,11 +78,12 @@ dfm-tools = "==0.35.0"
 copernicusmarine = "==2.0.0"
 hydrolib-core = ">=0.8.1,<0.9"
 statsmodels = "*"
+xugrid = "==0.14.2"
 
 [feature.snake_dfm.dependencies]
 python = ">=3.11"
 hydromt = "==0.9.3"
-snakemake = "*"
+snakemake = ">=8.10.6,<8.11"
 gdal = "*"
 netcdf4 = "==1.6.5"
 libgdal-netcdf = "*" 
