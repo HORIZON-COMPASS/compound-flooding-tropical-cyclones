@@ -2,7 +2,7 @@ meta:
   root: p:\
 ClimateDT_hist_r1:
   data_type: RasterDataset
-  path: 11210471-001-compass/01_Data/ECMWF_ClimateDT/data/preprocessed/Gen2/Idai_full/climateDT_*_hist_r*_Idai_full_20190301_to_20190329.nc
+  path: 11210471-001-compass/01_Data/ECMWF_ClimateDT/data/preprocessed/Gen2/Idai_full/climateDT_*_hist_r1_Idai_full_20190301_to_20190329.nc
   driver: netcdf
   driver_kwargs:
     chunks:
