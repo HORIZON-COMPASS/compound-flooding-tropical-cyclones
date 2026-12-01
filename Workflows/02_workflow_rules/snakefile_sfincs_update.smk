@@ -4,6 +4,7 @@ from snakemake.io import Wildcards
 from snakemake import shell
 from os.path import join
 from itertools import product
+import re
 
 curdir = os.getcwd()
 if os.name == 'nt': #Running on windows
