@@ -123,8 +123,8 @@ snakemake_cmd = (
 )
 
 command_job = command(
-    display_name="H1_factual_ceh_lidar",
-    experiment_name="hackathon-runs",
+    display_name="P1_FacPr_FacSL",
+    experiment_name="paper-runs",
     description="Snakemake all_wflow_sfincs workflow, Somerset winter 2013-14 compound event.",
     code=str(CODE_DIR),
     command=snakemake_cmd,
