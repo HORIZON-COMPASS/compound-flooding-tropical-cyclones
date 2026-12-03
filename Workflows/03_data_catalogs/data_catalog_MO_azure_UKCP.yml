@@ -81,6 +81,167 @@ ceh_gear_hourly_future:
     source_url: https://catalogue.ceh.ac.uk/documents/fc9423d6-3d54-467f-bb2b-fc7357a3941f
     source_version: CEH-GEAR-1hr-v2
     unit: mm
+ceh_gear_hourly_H2:
+  uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/forcing/hackathon/ceh_t1_201312_Local.nc
+  data_adapter:
+    rename:
+      rainfall_amount: precip
+  data_type: RasterDataset
+  driver:
+    name: raster_xarray
+    options:
+      ext_override: ".nc" 
+      chunks:
+        latitude: 300
+        longitude: 200
+        time: 48
+      combine: by_coords
+      decode_times: true
+      parallel: true
+  metadata:
+    category: meteo
+    crs: 4326
+    source_url: https://catalogue.ceh.ac.uk/documents/fc9423d6-3d54-467f-bb2b-fc7357a3941f
+    source_version: CEH-GEAR-1hr-v2
+    unit: mm
+ceh_gear_hourly_H3:
+  uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/forcing/hackathon/ceh_t1_201312_Regional.nc
+  data_adapter:
+    rename:
+      rainfall_amount: precip
+  data_type: RasterDataset
+  driver:
+    name: raster_xarray
+    options:
+      ext_override: ".nc" 
+      chunks:
+        latitude: 300
+        longitude: 200
+        time: 48
+      combine: by_coords
+      decode_times: true
+      parallel: true
+  metadata:
+    category: meteo
+    crs: 4326
+    source_url: https://catalogue.ceh.ac.uk/documents/fc9423d6-3d54-467f-bb2b-fc7357a3941f
+    source_version: CEH-GEAR-1hr-v2
+    unit: mm
+ceh_gear_hourly_H4:
+  uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/forcing/hackathon/ceh_t1_201312_Global.nc
+  data_adapter:
+    rename:
+      rainfall_amount: precip
+  data_type: RasterDataset
+  driver:
+    name: raster_xarray
+    options:
+      ext_override: ".nc" 
+      chunks:
+        latitude: 300
+        longitude: 200
+        time: 48
+      combine: by_coords
+      decode_times: true
+      parallel: true
+  metadata:
+    category: meteo
+    crs: 4326
+    source_url: https://catalogue.ceh.ac.uk/documents/fc9423d6-3d54-467f-bb2b-fc7357a3941f
+    source_version: CEH-GEAR-1hr-v2
+    unit: mm
+ceh_gear_hourly_H5:
+  uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/forcing/hackathon/ceh_t2_201312__regrid.nc
+  data_adapter:
+    rename:
+      rainfall_amount: precip
+  data_type: RasterDataset
+  driver:
+    name: raster_xarray
+    options:
+      ext_override: ".nc" 
+      chunks:
+        latitude: 300
+        longitude: 200
+        time: 48
+      combine: by_coords
+      decode_times: true
+      parallel: true
+  metadata:
+    category: meteo
+    crs: 4326
+    source_url: https://catalogue.ceh.ac.uk/documents/fc9423d6-3d54-467f-bb2b-fc7357a3941f
+    source_version: CEH-GEAR-1hr-v2
+    unit: mm
+ceh_gear_hourly_H6:
+  uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/forcing/hackathon/ceh_t1_201312_Local_regrid.nc
+  data_adapter:
+    rename:
+      rainfall_amount: precip
+  data_type: RasterDataset
+  driver:
+    name: raster_xarray
+    options:
+      ext_override: ".nc" 
+      chunks:
+        latitude: 300
+        longitude: 200
+        time: 48
+      combine: by_coords
+      decode_times: true
+      parallel: true
+  metadata:
+    category: meteo
+    crs: 4326
+    source_url: https://catalogue.ceh.ac.uk/documents/fc9423d6-3d54-467f-bb2b-fc7357a3941f
+    source_version: CEH-GEAR-1hr-v2
+    unit: mm
+ceh_gear_hourly_H7:
+  uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/forcing/hackathon/ceh_t1_201312_Regional_regrid.nc
+  data_adapter:
+    rename:
+      rainfall_amount: precip
+  data_type: RasterDataset
+  driver:
+    name: raster_xarray
+    options:
+      ext_override: ".nc" 
+      chunks:
+        latitude: 300
+        longitude: 200
+        time: 48
+      combine: by_coords
+      decode_times: true
+      parallel: true
+  metadata:
+    category: meteo
+    crs: 4326
+    source_url: https://catalogue.ceh.ac.uk/documents/fc9423d6-3d54-467f-bb2b-fc7357a3941f
+    source_version: CEH-GEAR-1hr-v2
+    unit: mm
+ceh_gear_hourly_H8:
+  uri: /home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/forcing/hackathon/ceh_t1_201312_Global_regrid.nc
+  data_adapter:
+    rename:
+      rainfall_amount: precip
+  data_type: RasterDataset
+  driver:
+    name: raster_xarray
+    options:
+      ext_override: ".nc" 
+      chunks:
+        latitude: 300
+        longitude: 200
+        time: 48
+      combine: by_coords
+      decode_times: true
+      parallel: true
+  metadata:
+    category: meteo
+    crs: 4326
+    source_url: https://catalogue.ceh.ac.uk/documents/fc9423d6-3d54-467f-bb2b-fc7357a3941f
+    source_version: CEH-GEAR-1hr-v2
+    unit: mm
 coastal_coupling_msk_SMST:
   uri: https://saokcu5pj5uokvy02.blob.core.windows.net/default/bucket/static/coastal_bnd_Somerset_5mMSL_polygon.geojson
   uri_resolver:

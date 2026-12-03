@@ -32,10 +32,10 @@ steps:
       hydrography_fn: merit_hydro
       floodplain_type: 1d
 
-  - setup_reservoirs_simple_control:  # was setup_reservoirs
-      reservoirs_fn: hydro_reservoirs
-      timeseries_fn: gww
-      min_area: 1.0
+#   - setup_reservoirs_simple_control:  # was setup_reservoirs
+#       reservoirs_fn: hydro_reservoirs
+#       timeseries_fn: gww
+#       min_area: 1.0
 
   - setup_reservoirs_no_control:      # was setup_lakes (lakes_fn -> reservoirs_fn)
       reservoirs_fn: hydro_lakes

@@ -26,7 +26,7 @@ steps:
 
   - elevation.create:
       elevation_list:
-        - elevation: fabdem   # 1st elevation dataset
+        - elevation: lidar_10m   # 1st elevation dataset
           zmin: 0.001         # only use where values > 0.001
         # the script appends {elevation: <bathy>, reproj_method: bilinear}
 
@@ -52,8 +52,8 @@ steps:
         - elevation: lidar_10m
           zmin: 0.001
         # the script appends {elevation: <bathy>, reproj_method: bilinear}
-      river_list:
-        - centerlines: rivers_lin2019_v1   # provides rivwth + rivbed attributes
+      # river_list:
+      #   - centerlines: rivers_lin2019_v1   # provides rivwth + rivbed attributes
       roughness_list:
         - lulc: vito
           reclass_table: vito_mapping
