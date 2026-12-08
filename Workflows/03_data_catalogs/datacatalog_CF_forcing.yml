@@ -1,5 +1,77 @@
 meta:
   root: p:\
+ClimateDT_{scen}_r{realization}:
+  data_type: RasterDataset
+  path: 11210471-001-compass/01_Data/ECMWF_ClimateDT/data/preprocessed/Gen2/Idai_full/climateDT_*_{scen}_r{realization}_Idai_full_20190301_to_20190329.nc
+  driver: netcdf
+  driver_kwargs:
+    chunks:
+      latitude: 160
+      longitude: 150
+      time: 30
+    combine: by_coords
+    decode_times: true
+    parallel: true
+  rename:
+    msl: press_msl  # Pa
+    tp: precip # mm/h
+    10u: wind10_u # m/s
+    10v: wind10_v # m/s
+    ssrd: kin # W/m2
+    2t: temp # K
+    tisr: kout # W/m2
+  unit_mult:
+    # kin: 0.000277778    # to convert from J/m2 to W/m2
+    # kout: 0.000277778   # to convert from J/m2 to W/m2
+    # ssr: 0.000277778    # to convert from J/m2 to W/m2
+    press_msl: 0.01 # convert to hPa for wflow
+  unit_add:
+    temp: -273.15
+  meta:
+    category: meteo
+    notes: ClimateDT data retrieved from Destination Earth
+  placeholders:
+    scen:
+      - 'cont'
+      - 'hist'
+      - 'Tplus2.0K'
+    realization:
+      - '1'
+      - '2'
+      - '3'
+      - '4'
+      - '5'
+  crs: 4326
+dfm_output_event_450_gebco2024_MZB_GTSMv41_CF-0.04_era5_hourly_spw_IBTrACS_CF-1:
+  data_type: GeoDataset
+  path: 11210471-001-compass/03_Runs/sofala/Idai/dfm/event_450_gebco2024_MZB_GTSMv41_CF-0.04_era5_hourly_spw_IBTrACS_CF-1/output/settings_0000_his.nc
+  driver: netcdf
+  driver_kwargs:
+    chunks:
+      station: 10
+      time: -1
+  rename:
+    station_x_coordinate: lon
+    station_y_coordinate: lat
+  meta:
+    category: ocean
+  crs: 4326
+dfm_output_event_450_gebco2024_MZB_GTSMv41_CF-0.04_era5_hourly_spw_IBTrACS_CF-1_waves:
+  data_type: GeoDataset
+  path: 11210471-001-compass/03_Runs/sofala/Idai/dfm/event_450_gebco2024_MZB_GTSMv41_CF-0.04_era5_hourly_spw_IBTrACS_CF-1/output/settings_0000_his_WAVES.nc
+  driver: netcdf
+  driver_kwargs:
+    chunks:
+      station: 10
+      time: -1
+  rename:
+    station_x_coordinate: lon
+    station_y_coordinate: lat
+  meta:
+    category: ocean
+    notes: DFM output combined with wave data from SnapWave provided by Fernaldi Gradiyanto
+      & Tim Leijnse
+  crs: 4326
 dfm_output_event_450_gebco2024_MZB_GTSMv41_CF-0.05_era5_hourly_spw_IBTrACS_CF-1:
   data_type: GeoDataset
   path: 11210471-001-compass/03_Runs/sofala/Idai/dfm/event_450_gebco2024_MZB_GTSMv41_CF-0.05_era5_hourly_spw_IBTrACS_CF-1/output/settings_0000_his.nc
@@ -47,6 +119,36 @@ dfm_output_event_450_gebco2024_MZB_GTSMv41_CF-0.05_era5_hourly_spw_IBTrACS_CF0:
 dfm_output_event_450_gebco2024_MZB_GTSMv41_CF-0.05_era5_hourly_spw_IBTrACS_CF0_waves:
   data_type: GeoDataset
   path: 11210471-001-compass/03_Runs/sofala/Idai/dfm/event_450_gebco2024_MZB_GTSMv41_CF-0.05_era5_hourly_spw_IBTrACS_CF0/output/settings_0000_his_WAVES.nc
+  driver: netcdf
+  driver_kwargs:
+    chunks:
+      station: 10
+      time: -1
+  rename:
+    station_x_coordinate: lon
+    station_y_coordinate: lat
+  meta:
+    category: ocean
+    notes: DFM output combined with wave data from SnapWave provided by Fernaldi Gradiyanto
+      & Tim Leijnse
+  crs: 4326
+dfm_output_event_450_gebco2024_MZB_GTSMv41_CF-0.12_era5_hourly_spw_IBTrACS_CF-8:
+  data_type: GeoDataset
+  path: 11210471-001-compass/03_Runs/sofala/Idai/dfm/event_450_gebco2024_MZB_GTSMv41_CF-0.12_era5_hourly_spw_IBTrACS_CF-8/output/settings_0000_his.nc
+  driver: netcdf
+  driver_kwargs:
+    chunks:
+      station: 10
+      time: -1
+  rename:
+    station_x_coordinate: lon
+    station_y_coordinate: lat
+  meta:
+    category: ocean
+  crs: 4326
+dfm_output_event_450_gebco2024_MZB_GTSMv41_CF-0.12_era5_hourly_spw_IBTrACS_CF-8_waves:
+  data_type: GeoDataset
+  path: 11210471-001-compass/03_Runs/sofala/Idai/dfm/event_450_gebco2024_MZB_GTSMv41_CF-0.12_era5_hourly_spw_IBTrACS_CF-8/output/settings_0000_his_WAVES.nc
   driver: netcdf
   driver_kwargs:
     chunks:
@@ -316,6 +418,15 @@ era5_hourly_CF0_Idai:
   meta:
     notes: Copied era5_hourly dataset and adjusted with CF value 0%
   crs: 4326
+era5_hourly_zarr_CF-13_Idai:
+  data_type: RasterDataset
+  path: 11210471-001-compass/01_Data/counterfactuals/precipitation/era5_hourly_zarr_CF-13_Idai.nc
+  driver: netcdf
+  driver_kwargs:
+    chunks: auto
+  meta:
+    notes: Copied era5_hourly_zarr dataset and adjusted with CF value -13%
+  crs: 4326
 era5_hourly_zarr_CF-16_Idai:
   data_type: RasterDataset
   path: 11210471-001-compass/01_Data/counterfactuals/precipitation/era5_hourly_zarr_CF-16_Idai.nc
@@ -324,6 +435,15 @@ era5_hourly_zarr_CF-16_Idai:
     chunks: auto
   meta:
     notes: Copied era5_hourly_zarr dataset and adjusted with CF value -16%
+  crs: 4326
+era5_hourly_zarr_CF-3_Idai:
+  data_type: RasterDataset
+  path: 11210471-001-compass/01_Data/counterfactuals/precipitation/era5_hourly_zarr_CF-3_Idai.nc
+  driver: netcdf
+  driver_kwargs:
+    chunks: auto
+  meta:
+    notes: Copied era5_hourly_zarr dataset and adjusted with CF value -3%
   crs: 4326
 era5_hourly_zarr_CF-4_Idai:
   data_type: RasterDataset
@@ -362,6 +482,14 @@ spw_IBTrACS_CF-1_Idai:
 spw_IBTrACS_CF-5_Idai:
   data_type: RasterDataset
   path: 11210471-001-compass/01_Data/SPW_forcing_files/tc_Idai_CF-5_2019063S18038_ext10d.spw
+  driver: raster
+  meta:
+    category: meteo
+    notes: IBTrACS data converted to a spw using cht-cyclone py package, extended
+      to match simulation time, if CF!=0 adjusted to CF using Mester et al. 2023 method
+spw_IBTrACS_CF-8_Idai:
+  data_type: RasterDataset
+  path: 11210471-001-compass/01_Data/SPW_forcing_files/tc_Idai_CF-8_2019063S18038_ext10d.spw
   driver: raster
   meta:
     category: meteo
