@@ -59,5 +59,9 @@ runname_ids:
         # CF_SLR_uncert: [-0.04, -0.12]
 
         # F and CF precip values from ClimateDT
-        precip_forcing: [ClimateDT_hist_r1, ClimateDT_hist_r2]                   # forcing dataset for the rainfall data (matching to the DataCatalog handle)
+        precip_forcing: [ClimateDT_hist_r1, ClimateDT_hist_r2, 
+                        #  ClimateDT_hist_r3, ClimateDT_hist_r4, ClimateDT_hist_r5,
+                        #  ClimateDT_cont_r1, ClimateDT_cont_r2, ClimateDT_cont_r3, ClimateDT_cont_r4, ClimateDT_cont_r5,
+                        #  ClimateDT_Tplus2.0K_r1, ClimateDT_Tplus2.0K_r2, ClimateDT_Tplus2.0K_r3, ClimateDT_Tplus2.0K_r4, ClimateDT_Tplus2.0K_r5,
+                         ]                  # forcing dataset for the rainfall data (matching to the DataCatalog handle)
         
