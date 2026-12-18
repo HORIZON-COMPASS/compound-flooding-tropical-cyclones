@@ -10,7 +10,7 @@ Two sources are available, selected with SOURCE:
 
   "downscaled"  (default, recommended for reported numbers)
       Reads the per-timestep floodmaps that sfincs_postprocess.py already
-      writes: plot_output/sfincs_output_hmax_period_*.tif
+      writes: sfincs_output_hmax_period_*.tif
       These are downscaled onto the subgrid DEM (dep_subgrid.tif) and masked
       for permanent water (GSWO > 5%), so extents are directly consistent
       with sfincs_output_hmax_AllTime.tif.
@@ -36,7 +36,7 @@ Volume and extent both use FLOOD_THRESHOLD, so the two panels describe the
 same set of cells.
 
 Run:
-    pixi run -e compass-v1 python sfincs/plot_sfincs_timeseries.py
+    pixi run -e compass-v1 python plot_sfincs_timeseries.py
 """
 
 import glob
@@ -57,21 +57,31 @@ from shapely import contains_xy
 
 warnings.filterwarnings("ignore")
 
+from flood_analysis_config import FLOOD_THRESHOLD, EVENT_CONFIG, EVENT_NAME
+
 # ── CONFIGURATION ─────────────────────────────────────────────────────────────
-BASE  = Path("/home/azureuser/cloudfiles/code/Users/eloise.matthews/output_jul26")
-OUT   = Path("/home/azureuser/cloudfiles/code/Users/eloise.matthews/hydromt_v1_somerset/analysis/uc2deliverable/plots")
-SHP_PATH = Path("/home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/static/somerset_shape/new_shape2.shp")
+
+# Get event-specific configuration
+event_cfg = EVENT_CONFIG[EVENT_NAME]
+BASE = event_cfg["base_path"]  # Get base path where event data is stored
+EVENT_TITLE = event_cfg["title"]  # Get event title for plots
+EVENT_DOMAIN = event_cfg["domain"]  # Get domain for this event
+EVENT_CITY_LIST = event_cfg["cities"]  # Get cities for this event
+EVENT_SHAPEFILE = event_cfg["shapefile"]  # Get shapefile path for this event, if being used
+OUTPUT_DIR = event_cfg["output_dir"]
+SHP_PATH = Path("/home/azureuser/cloudfiles/code/Users/eloise.matthews/local_data/static/somerset_shape/new_analysis_polygon.shp")
 
 # Scenarios to plot.  Each entry: (display_label, hex_colour).
 # Set to a single entry for a single-scenario plot.
 SCENARIOS = {
-    "Counterfactual":   ("t1_downscaled","#1f77b4"),
-    "Factual":     ("factual_downscaled","#ff7f0e"),
-    "Future": ("t3_downscaled","#2ca02c"),
+    "P1_Factual": (event_cfg["P1_Factual"],"#ff7f0e"),  # keys must match scenario names
+    "P2_CF_both": (event_cfg["P2_CF_both"],"#1f77b4"),      
+    "P3_CF_precip": (event_cfg["P3_CF_precip"],"#9467bd"),
+    "P4_CF_SL": (event_cfg["P4_CF_SL"],"#d62728"),
+    "P5_Future_precip": (event_cfg["P5_Future_precip"],"#2ca02c"),
 }
 
 SOURCE            = "downscaled"  # "downscaled" | "coarse" | "both"
-FLOOD_THRESHOLD   = 0.3         # m — minimum depth to count as flooded
 SHOW_ALLTIME_REF  = True          # draw AllTime envelope extent on panel (a)
 USE_HOURLY        = False         # coarse only: True → hourly zs, False → daily zsmax
 
@@ -295,7 +305,7 @@ if SOURCE not in ("downscaled", "coarse", "both"):
 sources = ["downscaled", "coarse"] if SOURCE == "both" else [SOURCE]
 primary = sources[0]
 
-OUT.mkdir(parents=True, exist_ok=True)
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # load in shape file for cropping
 area_reader = shpreader.Reader(SHP_PATH)
@@ -322,9 +332,9 @@ for label, (scenario, _) in SCENARIOS.items():
         if alltime[label] is not None:
             print(f"  [AllTime   ] envelope extent={alltime[label]:.1f} km²")
 
-fig, axes = plt.subplots(2, 1, figsize=(12, 10), sharex=True)
+fig, axes = plt.subplots(3, 1, figsize=(12, 10), sharex=True)
 
-panel_labels = ["a", "b"]
+panel_labels = ["a", "b", "c"]
 linestyles   = {"downscaled": "-", "coarse": "--"}
 # Shading only helps when there is a single curve to read against the axis;
 # with several scenarios the overlapping fills obscure each other.
@@ -347,11 +357,11 @@ for label, (scenario, color) in SCENARIOS.items():
             axes[1].fill_between(times, vol, alpha=0.10, color=color)
 
     # (c) depth stats for the primary source only — solid=max, dashed=95th, dotted=mean
-    # times, _, _, mh, p95, mxh = results[(label, primary)]
-    # kw = dict(linewidth=1.4, color=color)
-    # axes[2].plot(times, mxh, linestyle="-",  **kw, label=f"{label} max")
-    # axes[2].plot(times, p95, linestyle="--", **kw, label=f"{label} 95th pct")
-    # axes[2].plot(times, mh,  linestyle=":",  **kw, label=f"{label} mean")
+    times, _, _, mh, p95, mxh = results[(label, primary)]
+    kw = dict(linewidth=1.4, color=color)
+    axes[2].plot(times, mxh, linestyle="-",  **kw, label=f"{label} max")
+    axes[2].plot(times, p95, linestyle="--", **kw, label=f"{label} 95th pct")
+    axes[2].plot(times, mh,  linestyle=":",  **kw, label=f"{label} mean")
 
     # AllTime envelope reference on panel (a)
     if SHOW_ALLTIME_REF and alltime.get(label) is not None:
@@ -363,7 +373,7 @@ for label, (scenario, color) in SCENARIOS.items():
 ylabels = [
     "Flood extent (km²)",
     "Flood volume (Mm³)",
-    # "Water depth (m)",
+    "Water depth (m)",
 ]
 for ax, ylabel, plbl in zip(axes, ylabels, panel_labels):
     ax.set_ylabel(ylabel, fontsize=11, fontweight="bold")
@@ -390,8 +400,8 @@ axes[1].set_xlabel("Time", fontsize=11)
 
 scenario_str = " | ".join(SCENARIOS.keys())
 fig.suptitle(
-    f"SFINCS Flood Time Series - Somerset Winter 2013/14", # {scenario_str}\n"
-    # f"{src_note}  |  threshold = {FLOOD_THRESHOLD} m",
+    f"SFINCS Flood Time Series - Somerset Winter 2013/14\n"
+    f"threshold = {FLOOD_THRESHOLD} m",
     fontsize=12, fontweight="bold",
 )
 plt.tight_layout()
@@ -399,7 +409,7 @@ plt.tight_layout()
 slug    = "_".join(s.lower().replace(" ", "_").replace("(", "").replace(")", "")
                    for s in SCENARIOS)
 suffix  = SOURCE if SOURCE != "coarse" else ("hourly" if USE_HOURLY else "daily-max")
-out_path = OUT / f"timeseries_flood_{slug}_{suffix}.png"
+out_path = OUTPUT_DIR / f"timeseries_flood_{slug}_{suffix}_{str(FLOOD_THRESHOLD).replace('.', 'p')}.png"
 plt.savefig(out_path, dpi=400, bbox_inches="tight")
 print(f"\nSaved: {out_path}")
 plt.show()

@@ -240,7 +240,7 @@ def apply_shapefile(zsmax, shapefile):
 
 def handle_nans(zsmax_dict):
     """
-    Set NaNs values to 0 for difference calculations in original CRS, but only where other scenario(s) has valid data.
+    Replace missing scenario values with zero where another scenario has valid data.
 
     Parameters:
     zsmax_dict (dict): Dictionary of xarray.DataArray objects for each scenario
@@ -248,69 +248,20 @@ def handle_nans(zsmax_dict):
     Returns:
     zsmax_calc_dict (dict): Dictionary of xarray.DataArray objects with NaNs handled
     """
-    mask_valids = {}
-    for key in zsmax_dict:
-        mask_valid = ~np.isnan(zsmax_dict[key])
-        mask_valids[key] = mask_valid
-
-    if "factual" in zsmax_dict:
-        zsmax_factual = zsmax_dict["factual"]
-        mask_factual_valid = mask_valids["factual"]
-    if "counterfactual" in zsmax_dict:
-        zsmax_counterfactual = zsmax_dict["counterfactual"]
-        mask_counterfactual_valid = mask_valids["counterfactual"]
-    if "future" in zsmax_dict:
-        zsmax_future = zsmax_dict["future"]
-        mask_future_valid = mask_valids["future"]
-
+    mask_valids = {key: zsmax.notnull() for key, zsmax in zsmax_dict.items()}
     zsmax_calc_dict = {}
 
-    if len(zsmax_dict) == 3:  # all three scenarios
-        zsmax_factual_calc = zsmax_factual.where(
-            mask_factual_valid | ~mask_counterfactual_valid | ~mask_future_valid, 0
-        )
-        zsmax_counterfactual_calc = zsmax_counterfactual.where(
-            mask_counterfactual_valid | ~mask_factual_valid | ~mask_future_valid, 0
-        )
-        zsmax_future_calc = zsmax_future.where(
-            mask_future_valid | ~mask_factual_valid | ~mask_counterfactual_valid, 0
-        )
-        zsmax_calc_dict["factual"] = zsmax_factual_calc
-        zsmax_calc_dict["counterfactual"] = zsmax_counterfactual_calc
-        zsmax_calc_dict["future"] = zsmax_future_calc
-
-    elif len(zsmax_dict) == 2:
-        if "factual" in zsmax_dict and "counterfactual" in zsmax_dict:
-            zsmax_factual_calc = zsmax_factual.where(
-                mask_factual_valid | ~mask_counterfactual_valid, 0
+    for key, zsmax in zsmax_dict.items():
+        other_valid_masks = [
+            valid_mask for other_key, valid_mask in mask_valids.items() if other_key != key
+        ]
+        if other_valid_masks:
+            another_scenario_valid = np.logical_or.reduce(other_valid_masks)
+            zsmax_calc_dict[key] = zsmax.where(
+                mask_valids[key] | ~another_scenario_valid, 0
             )
-            zsmax_counterfactual_calc = zsmax_counterfactual.where(
-                mask_counterfactual_valid | ~mask_factual_valid, 0
-            )
-            zsmax_calc_dict["factual"] = zsmax_factual_calc
-            zsmax_calc_dict["counterfactual"] = zsmax_counterfactual_calc
-        elif "factual" in zsmax_dict and "future" in zsmax_dict:
-            zsmax_factual_calc = zsmax_factual.where(mask_factual_valid | ~mask_future_valid, 0)
-            zsmax_future_calc = zsmax_future.where(mask_future_valid | ~mask_factual_valid, 0)
-            zsmax_calc_dict["factual"] = zsmax_factual_calc
-            zsmax_calc_dict["future"] = zsmax_future_calc
-        elif "counterfactual" in zsmax_dict and "future" in zsmax_dict:
-            zsmax_counterfactual_calc = zsmax_counterfactual.where(
-                mask_counterfactual_valid | ~mask_future_valid, 0
-            )
-            zsmax_future_calc = zsmax_future.where(
-                mask_future_valid | ~mask_counterfactual_valid, 0
-            )
-            zsmax_calc_dict["counterfactual"] = zsmax_counterfactual_calc
-            zsmax_calc_dict["future"] = zsmax_future_calc
-
-    elif len(zsmax_dict) == 1:
-        print(
-            "No other scenarios available to compare with for NaN handling, replacing NaNs with 0s."
-        )
-        key = next(iter(zsmax_dict))
-        zsmax_calc = zsmax_dict[key].where(mask_valids[key], 0)
-        zsmax_calc_dict[key] = zsmax_calc
+        else:
+            zsmax_calc_dict[key] = zsmax
 
     return zsmax_calc_dict
 
@@ -453,7 +404,7 @@ def determine_coord_system(zsmax_calc_dict):
 
 def main_comparison_plot(zsmax_plot_dict, diff_calc_dict, scenarios, pairs, 
                          event_city_list, event_title, event_name, output_dir, 
-                         flood_levels, flood_cmap, diff_levels, diff_cmap):
+                         flood_levels, flood_cmap, diff_levels, diff_cmap, FLOOD_THRESHOLD):
     """
     Create a single figure containing individual scenario maps and pairwise difference maps.
 
@@ -470,6 +421,7 @@ def main_comparison_plot(zsmax_plot_dict, diff_calc_dict, scenarios, pairs,
     flood_cmap (matplotlib colormap): Colormap for flood depth plotting
     diff_levels (np.ndarray): Levels for difference plotting
     diff_cmap (matplotlib colormap): Colormap for difference plotting
+    FLOOD_THRESHOLD (float): Flood threshold value used for output file naming
 
     Returns:
     extent (tuple): (minx, maxx, miny, maxy) extent of the plot in EPSG:4326
@@ -551,7 +503,11 @@ def main_comparison_plot(zsmax_plot_dict, diff_calc_dict, scenarios, pairs,
         y=1.02,
     )
 
-    output_file_main = output_dir / f"sfincs_{event_name.lower()}_flood_depth_comparison.png"
+    output_file_main = (
+        output_dir
+        / f"sfincs_{event_name.lower()}_flood_depth_comparison_"
+        f"{str(FLOOD_THRESHOLD).replace('.', 'p')}.png"
+    )
     plt.savefig(output_file_main, dpi=400, bbox_inches="tight")
     plt.close()
 
@@ -559,7 +515,7 @@ def main_comparison_plot(zsmax_plot_dict, diff_calc_dict, scenarios, pairs,
 
 
 def individual_plot(scenario, zsmax_plot_dict, extent, EVENT_CITY_LIST, EVENT_TITLE, 
-                    EVENT_NAME, OUTPUT_DIR, flood_levels, flood_cmap, output_file_individuals):
+                    EVENT_NAME, OUTPUT_DIR, FLOOD_THRESHOLD, flood_levels, flood_cmap, output_file_individuals):
     """
     Create an individual flood depth map for a given scenario.
 
@@ -571,6 +527,7 @@ def individual_plot(scenario, zsmax_plot_dict, extent, EVENT_CITY_LIST, EVENT_TI
     EVENT_TITLE (str): Title of the event for the figure
     EVENT_NAME (str): Name of the event for output file naming
     OUTPUT_DIR (pathlib.Path): Directory to save the output figure
+    FLOOD_THRESHOLD (float): Flood threshold value used for output file naming
     flood_levels (np.ndarray): Levels for flood depth plotting
     flood_cmap (matplotlib colormap): Colormap for flood depth plotting
     output_file_individuals (list): List to store output file paths of individual scenario plots
@@ -620,7 +577,11 @@ def individual_plot(scenario, zsmax_plot_dict, extent, EVENT_CITY_LIST, EVENT_TI
     )
 
     # Save
-    output_file = OUTPUT_DIR / f"sfincs_{EVENT_NAME.lower()}_{scenario}.png"
+    output_file = (
+        OUTPUT_DIR
+        / f"sfincs_{EVENT_NAME.lower()}_{scenario}_"
+        f"{str(FLOOD_THRESHOLD).replace('.', 'p')}.png"
+    )
     output_file_individuals.append(output_file)
     plt.savefig(output_file, dpi=400, bbox_inches="tight")
     plt.close()
@@ -629,7 +590,7 @@ def individual_plot(scenario, zsmax_plot_dict, extent, EVENT_CITY_LIST, EVENT_TI
 
 
 def difference_plot(a, b, diff_calc_dict, extent, EVENT_CITY_LIST, EVENT_TITLE, 
-                    EVENT_NAME, OUTPUT_DIR, diff_levels, diff_cmap, output_file_diffs):
+                    EVENT_NAME, OUTPUT_DIR, FLOOD_THRESHOLD, diff_levels, diff_cmap, output_file_diffs):
     """
     Create a depth difference plot for a given pair of scenarios.
 
@@ -642,6 +603,7 @@ def difference_plot(a, b, diff_calc_dict, extent, EVENT_CITY_LIST, EVENT_TITLE,
     EVENT_TITLE (str): Title of the event for the figure
     EVENT_NAME (str): Name of the event for output file naming
     OUTPUT_DIR (pathlib.Path): Directory to save the output figure
+    FLOOD_THRESHOLD (float): Flood threshold value used for output file naming
     diff_levels (np.ndarray): Levels for difference plotting
     diff_cmap (matplotlib colormap): Colormap for difference plotting
     output_file_diffs (list): List to store output file paths of difference plots
@@ -683,7 +645,11 @@ def difference_plot(a, b, diff_calc_dict, extent, EVENT_CITY_LIST, EVENT_TITLE,
         pad=20,
     )
 
-    output_file_diff = OUTPUT_DIR / f"sfincs_{EVENT_NAME.lower()}_difference_{b}-{a}.png"
+    output_file_diff = (
+        OUTPUT_DIR
+        / f"sfincs_{EVENT_NAME.lower()}_difference_{b}-{a}_"
+        f"{str(FLOOD_THRESHOLD).replace('.', 'p')}.png"
+    )
     output_file_diffs.append(output_file_diff)
     plt.savefig(output_file_diff, dpi=400, bbox_inches="tight")
     plt.close()
@@ -789,7 +755,7 @@ def create_bar_chart_with_annotation(ax, scenarios, totals, ylabel, title, unit_
     ax.spines["right"].set_visible(False)
 
 
-def bar_charts(SCENARIOS, area_m2, volume_m3, EVENT_TITLE, EVENT_NAME, OUTPUT_DIR):
+def bar_charts(SCENARIOS, area_m2, volume_m3, EVENT_TITLE, EVENT_NAME, OUTPUT_DIR, FLOOD_THRESHOLD):
     """
     Create bar charts for flood extent and volume for each scenario. Annotates with 
     pairwise comparisons for attribution results.
@@ -801,6 +767,7 @@ def bar_charts(SCENARIOS, area_m2, volume_m3, EVENT_TITLE, EVENT_NAME, OUTPUT_DI
     EVENT_TITLE (str): Title of the event
     EVENT_NAME (str): Name of the event
     OUTPUT_DIR (Path): Directory to save the output bar chart
+    FLOOD_THRESHOLD (float): Flood threshold value used for output file naming
 
     Returns:
     output_file_agg_bar (Path): Path to the saved bar chart image
@@ -837,7 +804,9 @@ def bar_charts(SCENARIOS, area_m2, volume_m3, EVENT_TITLE, EVENT_NAME, OUTPUT_DI
 
     plt.tight_layout()
     output_file_agg_bar = (
-        OUTPUT_DIR / f"sfincs_{EVENT_NAME.lower()}_flood_extent_volume_barchart.png"
+        OUTPUT_DIR
+        / f"sfincs_{EVENT_NAME.lower()}_flood_extent_volume_barchart_"
+        f"{str(FLOOD_THRESHOLD).replace('.', 'p')}.png"
     )
     plt.savefig(output_file_agg_bar, dpi=400, bbox_inches="tight")
     plt.close()

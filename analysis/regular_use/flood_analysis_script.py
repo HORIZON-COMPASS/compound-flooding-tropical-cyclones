@@ -13,16 +13,14 @@ and event name.
 Based on plot_counterfactual_flood_changes.py from compound_flooding_tropical_cyclones repository, 
 but updated to be more flexible and handle any number of scenarios for a given event.
 """
-
-import itertools
+# ===== IMPORTS =====
 import warnings
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from flood_analysis_config import (EVENT_CITIES, EVENT_CONFIG, diff_cmap,
-                                   diff_levels, flood_cmap, flood_levels)
+from flood_analysis_config import (FLOOD_THRESHOLD, EVENT_CONFIG, EVENT_NAME, SCENARIOS,
+                                   pairs, diff_cmap, diff_levels, flood_cmap, flood_levels)
 from flood_analysis_functions import (apply_shapefile, bar_charts,
                                       crop_to_lonlat_domain,
                                       determine_coord_system, difference_plot,
@@ -34,38 +32,8 @@ from flood_analysis_functions import (apply_shapefile, bar_charts,
 warnings.filterwarnings("ignore")
 
 
-# ===== CONFIGURATION =====
-# Base path - update as needed
-OUTPUT_DIR = Path(
-    "/home/azureuser/cloudfiles/code/Users/eloise.matthews/regular_analysis/"
-)
-
-# Depth threshold over which to consider flood extent
-FLOOD_THRESHOLD = 0.3  # meters
-
-# Scenarios running for - will analyse each individually and do pairwise comparisons
-SCENARIOS = ["counterfactual", "factual", "future"]
-# The code will handle any number of scenarios, but list order matters for pairwise comparisons
-# Should be ordered as past -> future, earlier scenarios will be subtracted from later ones (b - a)
-pairs = list(itertools.combinations(SCENARIOS, 2))
-# This means you could do e.g. two counterfactual and one factual, or one factual and two future
-# e.g. if SCENARIOS = ["counterfactual", "factual", "future"], then pairwise comparisons will be:
-# factual - counterfactual, future - factual, future - counterfactual
-# Make sure scenario names match keys for scenarios' data folders in EVENT_CONFIG dictionary
-
-# Event to select from config
-EVENT_NAME = "Somerset_Winter201314"
-
-
-# ===== MAIN SCRIPT =====
+# ===== SETUP =====
 print(f"Processing event: {EVENT_NAME}")
-
-# Create output directory if it doesn't exist
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-# Make subdirectory called EVENT_NAME for this event's outputs
-event_output_dir = OUTPUT_DIR / EVENT_NAME
-event_output_dir.mkdir(parents=True, exist_ok=True)
 
 # Validate event name
 if EVENT_NAME not in EVENT_CONFIG:
@@ -78,8 +46,16 @@ event_cfg = EVENT_CONFIG[EVENT_NAME]
 BASE_RUN_PATH = event_cfg["base_path"]  # Get base path where event data is stored
 EVENT_TITLE = event_cfg["title"]  # Get event title for plots
 EVENT_DOMAIN = event_cfg["domain"]  # Get domain for this event
+EVENT_CITY_LIST = event_cfg["cities"]  # Get cities for this event
 EVENT_SHAPEFILE = event_cfg["shapefile"]  # Get shapefile path for this event, if being used
-EVENT_CITY_LIST = EVENT_CITIES.get(EVENT_NAME, [])  # Get cities for this event
+OUTPUT_DIR = event_cfg["output_dir"]
+
+# Create output directory if it doesn't exist
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+# Make subdirectory called EVENT_NAME for this event's outputs
+event_output_dir = OUTPUT_DIR / EVENT_NAME
+event_output_dir.mkdir(parents=True, exist_ok=True)
 
 # Gather files for scenarios for event being processed
 files_to_process = []
@@ -114,6 +90,7 @@ zsmax_calc_dict = handle_nans(zsmax_dict)
 # Calculate area/volume before any reprojection
 print("Calculating flood metrics in original projected CRS...")
 
+
 # ===== FLOOD EXTENT =====
 # Build flood masks and areas
 flood_mask_dict = {
@@ -135,6 +112,7 @@ if len(SCENARIOS) > 1:
 else:
     print("Only one scenario present — skipping pairwise comparisons.")
 
+
 # ===== FLOOD VOLUME =====
 # Flood volume (sum depth * cell area over flooded cells)
 if not np.isnan(cell_area_m2):
@@ -151,6 +129,7 @@ else:
     print("Warning: Could not determine cell size, skipping volume calculations.")
     volume_m3 = {scenario: np.nan for scenario in SCENARIOS}
 
+
 # ===== REPROJECT TO LAT/LON FOR LATER PLOTTING =====
 # Only reproject AFTER extent and volume metrics are calculated
 if original_crs != "EPSG:4326":
@@ -164,6 +143,7 @@ if original_crs != "EPSG:4326":
 else:
     print("Already in EPSG:4326")
 
+
 # ===== FLOOD DEPTH =====
 max_depth = {scenario: float(zsmax_calc_dict[scenario].max()) for scenario in SCENARIOS}
 mean_depth_diff_all = {
@@ -172,6 +152,7 @@ mean_depth_diff_all = {
 mean_depth_diff_union = {
     f"{b}_vs_{a}": float(mean_diff_flooded_union_dict[f"{b}_vs_{a}"]) for a, b in pairs
 }
+
 
 # ===== PRINT SUMMARY OF FLOOD METRICS =====
 print("\n================ SUMMARY ================")
@@ -207,6 +188,7 @@ for a, b in pairs:
     print(f"  Absolute change:     {volume_diff_m3_dict[key]/1e6:.3f} Mm^3")
     print(f"  Percent change:      {volume_pct_dict[key]:.2f} %")
 print("=========================================\n")
+
 
 # ===== EXPORT AGGREGATED FLOOD DATA TO CSV =====
 print("Exporting aggregated flood data to CSV...")
@@ -257,7 +239,9 @@ flood_data = flood_data[
 
 # Save to CSV
 output_file_csv = (
-    event_output_dir / f"sfincs_{EVENT_NAME.lower()}_flood_aggregated_data_reformatted.csv"
+    event_output_dir
+    / f"sfincs_{EVENT_NAME.lower()}_flood_aggregated_data_reformatted_"
+    f"{str(FLOOD_THRESHOLD).replace('.', 'p')}.csv"
 )
 flood_data.to_csv(output_file_csv, index=False)
 print(f"Aggregated flood data saved to: {output_file_csv}")
@@ -279,54 +263,63 @@ utm_zone, southern = determine_coord_system(zsmax_calc_dict)
 print(f"Using UTM zone {utm_zone}, Southern: {southern}")
 
 extent, output_file_main = main_comparison_plot(
-    zsmax_plot_dict,
-    diff_calc_dict,
-    SCENARIOS,
-    pairs,
-    EVENT_CITY_LIST,
-    EVENT_TITLE,
-    EVENT_NAME,
-    event_output_dir,
-    flood_levels,
-    flood_cmap,
-    diff_levels,
-    diff_cmap,
+    zsmax_plot_dict=zsmax_plot_dict,
+    diff_calc_dict=diff_calc_dict,
+    scenarios=SCENARIOS,
+    pairs=pairs,
+    event_city_list=EVENT_CITY_LIST,
+    event_title=EVENT_TITLE,
+    event_name=EVENT_NAME,
+    output_dir=event_output_dir,
+    flood_levels=flood_levels,
+    flood_cmap=flood_cmap,
+    diff_levels=diff_levels,
+    diff_cmap=diff_cmap,
+    FLOOD_THRESHOLD=FLOOD_THRESHOLD,
 )
 
 output_file_individuals = []
 for scenario in SCENARIOS:
     individual_plot(
-        scenario,
-        zsmax_plot_dict,
-        extent,
-        EVENT_CITY_LIST,
-        EVENT_TITLE,
-        EVENT_NAME,
-        event_output_dir,
-        flood_levels,
-        flood_cmap,
-        output_file_individuals
+        scenario=scenario,
+        zsmax_plot_dict=zsmax_plot_dict,
+        extent=extent,
+        EVENT_CITY_LIST=EVENT_CITY_LIST,
+        EVENT_TITLE=EVENT_TITLE,
+        EVENT_NAME=EVENT_NAME,
+        OUTPUT_DIR=event_output_dir,
+        FLOOD_THRESHOLD=FLOOD_THRESHOLD,
+        flood_levels=flood_levels,
+        flood_cmap=flood_cmap,
+        output_file_individuals=output_file_individuals,
     )
 
 output_file_diffs = []
 for a, b in pairs:
     difference_plot(
-        a,
-        b,
-        diff_calc_dict,
-        extent,
-        EVENT_CITY_LIST,
-        EVENT_TITLE,
-        EVENT_NAME,
-        event_output_dir,
-        diff_levels,
-        diff_cmap,
-        output_file_diffs,
+        a=a,
+        b=b,
+        diff_calc_dict=diff_calc_dict,
+        extent=extent,
+        EVENT_CITY_LIST=EVENT_CITY_LIST,
+        EVENT_TITLE=EVENT_TITLE,
+        EVENT_NAME=EVENT_NAME,
+        OUTPUT_DIR=event_output_dir,
+        FLOOD_THRESHOLD=FLOOD_THRESHOLD,
+        diff_levels=diff_levels,
+        diff_cmap=diff_cmap,
+        output_file_diffs=output_file_diffs,
     )
 
 print("Creating aggregated flood metrics bar charts...")
 output_file_agg_bar = bar_charts(
-    SCENARIOS, area_m2, volume_m3, EVENT_TITLE, EVENT_NAME, event_output_dir
+    SCENARIOS=SCENARIOS,
+    area_m2=area_m2,
+    volume_m3=volume_m3,
+    EVENT_TITLE=EVENT_TITLE,
+    EVENT_NAME=EVENT_NAME,
+    OUTPUT_DIR=event_output_dir,
+    FLOOD_THRESHOLD=FLOOD_THRESHOLD,
 )
 
 
