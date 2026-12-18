@@ -19,11 +19,12 @@ import warnings
 import numpy as np
 import pandas as pd
 
-from flood_analysis_config import (FLOOD_THRESHOLD, EVENT_CONFIG, EVENT_NAME, SCENARIOS,
+from flood_analysis_config import (FLOOD_THRESHOLD, EXPECTED_CELL_AREA, EVENT_CONFIG, 
+                                   EVENT_NAME, SCENARIOS, REFERENCE_SCENARIO, SCENARIO_COLORS,
                                    pairs, diff_cmap, diff_levels, flood_cmap, flood_levels)
 from flood_analysis_functions import (apply_shapefile, bar_charts,
                                       crop_to_lonlat_domain,
-                                      determine_coord_system, difference_plot,
+                                      difference_plot,
                                       get_cell_size, handle_nans,
                                       individual_plot, load_file,
                                       main_comparison_plot, pairwise_extent,
@@ -49,6 +50,11 @@ EVENT_DOMAIN = event_cfg["domain"]  # Get domain for this event
 EVENT_CITY_LIST = event_cfg["cities"]  # Get cities for this event
 EVENT_SHAPEFILE = event_cfg["shapefile"]  # Get shapefile path for this event, if being used
 OUTPUT_DIR = event_cfg["output_dir"]
+
+if REFERENCE_SCENARIO not in SCENARIOS:
+    raise ValueError(
+        f"REFERENCE_SCENARIO {REFERENCE_SCENARIO!r} must be included in SCENARIOS."
+    )
 
 # Create output directory if it doesn't exist
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -79,12 +85,12 @@ if len(files_to_process) == 0:
 zsmax_dict = {}
 for scenario, file in files_to_process:
     zsmax, original_crs = load_file(scenario, file)
-    zsmax_cropped = crop_to_lonlat_domain(zsmax, EVENT_DOMAIN)
+    zsmax_cropped = crop_to_lonlat_domain(zsmax, EVENT_DOMAIN, original_crs)
     if EVENT_SHAPEFILE.exists():
         zsmax_cropped = apply_shapefile(zsmax_cropped, EVENT_SHAPEFILE)
     zsmax_dict[scenario] = zsmax_cropped
 
-cell_area_m2 = get_cell_size(zsmax_dict)
+cell_area_m2 = get_cell_size(zsmax_dict, EXPECTED_CELL_AREA)
 zsmax_calc_dict = handle_nans(zsmax_dict)
 
 # Calculate area/volume before any reprojection
@@ -129,6 +135,17 @@ else:
     print("Warning: Could not determine cell size, skipping volume calculations.")
     volume_m3 = {scenario: np.nan for scenario in SCENARIOS}
 
+# Keep metric differences signed relative to P1, but orient and display map
+# differences as magnitudes with the higher-volume scenario listed first.
+map_pairs = []
+map_diff_calc_dict = {}
+for a, b in pairs:
+    map_a, map_b = (b, a) if volume_m3[b] < volume_m3[a] else (a, b)
+    map_pairs.append((map_a, map_b))
+    metric_key = f"{b}_vs_{a}"
+    map_key = f"{map_b}_vs_{map_a}"
+    map_diff_calc_dict[map_key] = np.abs(diff_calc_dict[metric_key])
+
 
 # ===== REPROJECT TO LAT/LON FOR LATER PLOTTING =====
 # Only reproject AFTER extent and volume metrics are calculated
@@ -139,6 +156,9 @@ if original_crs != "EPSG:4326":
     for a, b in pairs:
         key = f"{b}_vs_{a}"
         diff_calc_dict[key] = diff_calc_dict[key].rio.reproject("EPSG:4326")
+    for a, b in map_pairs:
+        key = f"{b}_vs_{a}"
+        map_diff_calc_dict[key] = map_diff_calc_dict[key].rio.reproject("EPSG:4326")
     print("Reprojection complete")
 else:
     print("Already in EPSG:4326")
@@ -193,7 +213,13 @@ print("=========================================\n")
 # ===== EXPORT AGGREGATED FLOOD DATA TO CSV =====
 print("Exporting aggregated flood data to CSV...")
 
-# Create DataFrame rows from scenario and pairwise keys
+# The exported comparisons use the same factual reference as the bar chart.
+reference_scenario = REFERENCE_SCENARIO
+if reference_scenario not in area_m2:
+    raise ValueError(
+        f"CSV comparison rows require {reference_scenario!r} in SCENARIOS."
+    )
+
 csv_rows = []
 volume_diff_m3_for_csv = locals().get("volume_diff_m3_dict", {})
 volume_pct_for_csv = locals().get("volume_pct_dict", {})
@@ -208,7 +234,7 @@ for scenario in SCENARIOS:
         }
     )
 
-# Pairwise rows: one for absolute difference, one for percent change
+# Pairwise rows use the configured reference pairs in scenario order.
 for a, b in pairs:
     key = f"{b}_vs_{a}"
     csv_rows.append(
@@ -259,14 +285,12 @@ for scenario in SCENARIOS:
 # Data is now in EPSG:4326
 data_crs = "EPSG:4326"
 print(f"Creating plots in {data_crs}...")
-utm_zone, southern = determine_coord_system(zsmax_calc_dict)
-print(f"Using UTM zone {utm_zone}, Southern: {southern}")
 
 extent, output_file_main = main_comparison_plot(
     zsmax_plot_dict=zsmax_plot_dict,
-    diff_calc_dict=diff_calc_dict,
+    diff_calc_dict=map_diff_calc_dict,
     scenarios=SCENARIOS,
-    pairs=pairs,
+    pairs=map_pairs,
     event_city_list=EVENT_CITY_LIST,
     event_title=EVENT_TITLE,
     event_name=EVENT_NAME,
@@ -295,11 +319,11 @@ for scenario in SCENARIOS:
     )
 
 output_file_diffs = []
-for a, b in pairs:
+for a, b in map_pairs:
     difference_plot(
         a=a,
         b=b,
-        diff_calc_dict=diff_calc_dict,
+        diff_calc_dict=map_diff_calc_dict,
         extent=extent,
         EVENT_CITY_LIST=EVENT_CITY_LIST,
         EVENT_TITLE=EVENT_TITLE,
@@ -314,6 +338,7 @@ for a, b in pairs:
 print("Creating aggregated flood metrics bar charts...")
 output_file_agg_bar = bar_charts(
     SCENARIOS=SCENARIOS,
+    scenario_colors=SCENARIO_COLORS,
     area_m2=area_m2,
     volume_m3=volume_m3,
     EVENT_TITLE=EVENT_TITLE,

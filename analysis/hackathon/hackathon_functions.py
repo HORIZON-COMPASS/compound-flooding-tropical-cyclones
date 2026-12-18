@@ -33,7 +33,7 @@ def load_file(file):
     if not file.exists():
         raise FileNotFoundError(f"Required file not found: {file}")
 
-    # Load and open the file
+    # Load and open the file using rioxarray
     print(f"Loading flood file: {file}...")
     zsmax = rxr.open_rasterio(file)
 
@@ -75,6 +75,7 @@ def crop_to_lonlat_domain(zsmax, domain, crs):
     x_name = "x" if "x" in zsmax.coords else "lon"
     y_name = "y" if "y" in zsmax.coords else "lat"
 
+    # Extract coordinate values for slicing
     x_vals = zsmax.coords[x_name].values
     y_vals = zsmax.coords[y_name].values
 
@@ -90,6 +91,7 @@ def crop_to_lonlat_domain(zsmax, domain, crs):
         else slice(domain["lat_max"], domain["lat_min"])
     )
 
+    # Perform the actual slicing based on the computed slices
     zsmax_cropped = zsmax.sel({x_name: x_slice, y_name: y_slice})
 
     return zsmax_cropped
@@ -180,6 +182,7 @@ def add_city_markers(ax, extent, cities, fontsize=8, markersize=50):
     """
     minx, maxx, miny, maxy = extent
 
+    # Filter cities that fall within the plot extent
     cities_in_extent = []
     for city in cities:
         if minx <= city["lon"] <= maxx and miny <= city["lat"] <= maxy:
@@ -232,6 +235,7 @@ def _degree_ticks(vmin, vmax, n_ticks=5):
     Returns:
     np.ndarray: Array of tick values
     """
+    # Checking if the axis limits are finite and suitably spaced
     if not np.isfinite(vmin) or not np.isfinite(vmax):
         return np.array([])
     if np.isclose(vmin, vmax):
@@ -254,14 +258,17 @@ def format_lonlat_axes(ax, extent, label_fontsize=10, tick_fontsize=9):
     minx, maxx, miny, maxy = extent
     ax.set_extent([minx, maxx, miny, maxy], crs=ccrs.PlateCarree())
 
+    # Generate degree ticks for the axis based on the extent
     x_ticks = _degree_ticks(minx, maxx)
     y_ticks = _degree_ticks(miny, maxy)
 
+    # Set the ticks on the axis if they are valid
     if x_ticks.size:
         ax.set_xticks(x_ticks, crs=ccrs.PlateCarree())
     if y_ticks.size:
         ax.set_yticks(y_ticks, crs=ccrs.PlateCarree())
 
+    # Apply the degree format to the axis labels and set font sizes
     ax.xaxis.set_major_formatter(LongitudeFormatter(number_format=".2f", degree_symbol="°"))
     ax.yaxis.set_major_formatter(LatitudeFormatter(number_format=".2f", degree_symbol="°"))
     ax.tick_params(axis="both", labelsize=tick_fontsize)
@@ -300,6 +307,7 @@ def plot_floodmap(zsmax_plot, extent, EVENT_CITY_LIST, EVENT_NAME,
         alpha=0.7,
         zorder=2,
     )
+    # Add background imagery using OpenStreetMap
     imagery = OSM()
     ax.add_image(imagery, 12)
     ax.set_aspect("equal")
@@ -351,6 +359,7 @@ def plot_flood_extent_timeseries(MODEL_DIR, OUTPUT_DIR, EVENT_NAME, SCENARIO_TIT
     times (list[datetime]), extent_km2 (list[float])
     """
     print(f"Creating flood extent timeseries plot for {EVENT_NAME} {SCENARIO_TITLE} with threshold {FLOOD_THRESHOLD}m...")
+    
     # Find all period floodmap files and sort by end time
     pattern = r"_to_(\d{8}_\d{4})\.tif$"
     files = sorted(
@@ -359,6 +368,7 @@ def plot_flood_extent_timeseries(MODEL_DIR, OUTPUT_DIR, EVENT_NAME, SCENARIO_TIT
     )
     if not files:
         raise FileNotFoundError(f"No period floodmaps found under {MODEL_DIR}")
+    
     # Extract times from filenames for plot x axis
     times = [datetime.strptime(re.search(pattern, f).group(1), "%Y%m%d_%H%M") for f in files]
 

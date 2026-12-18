@@ -5,7 +5,6 @@ specific folder paths where sfincs_output_hmax_AllTime.tif is located.
 
 Update as needed before running flood_analysis_script.py
 """
-import itertools
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -15,12 +14,26 @@ import numpy as np
 # Event to select from config
 EVENT_NAME = "Somerset_Winter201314"
 
-# Scenarios running for - will analyse each individually and do pairwise comparisons using this order i.e. [1]vs[0], [2]vs[0], [2]vs[1], etc.
+# Scenarios are analysed in this order; comparisons use P1_Factual as the reference.
 SCENARIOS = ["P2_CF_both", "P3_CF_precip", "P4_CF_SL", "P1_Factual", "P5_Future_precip"]
-pairs = list(itertools.combinations(SCENARIOS, 2))
+REFERENCE_SCENARIO = "P1_Factual"
+pairs = [
+    (REFERENCE_SCENARIO, scenario)
+    for scenario in SCENARIOS
+    if scenario != REFERENCE_SCENARIO
+]
+SCENARIO_COLORS = {
+    "P1_Factual": "#ff7f0e",
+    "P2_CF_both": "#1f77b4",
+    "P3_CF_precip": "#9467bd",
+    "P4_CF_SL": "#d62728",
+    "P5_Future_precip": "#2ca02c",
+}
 
 # Depth threshold over which to consider flood extent
 FLOOD_THRESHOLD = 0.3  # meters
+
+EXPECTED_CELL_AREA = 100  # square meters
 
 #--------------------------------------------------------------------------------------------------
 # For plots
